@@ -1,0 +1,33 @@
+# Python
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Git
+.git/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Private or unnecessary datasets
+dataset/tokenized_access_logs.csv
+
+dataset/DataCoSupplyChainDataset.csv
+dataset/cleaned_supply_chain_data.csv
+dataset/DescriptionDataCoSupplyChain.csv
+
+# Large trained model files
+ml_model/*.pkl
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

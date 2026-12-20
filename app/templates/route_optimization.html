@@ -1,0 +1,871 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Route Optimization | OptiChain</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        :root {
+            --emerald: #064E3B;
+            --bright-emerald: #10B981;
+            --teal: #0D9488;
+            --gold: #D6B56D;
+            --background: #F4F8F6;
+            --text: #1F2937;
+            --border: #E2E8F0;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .route-page .content-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 23px;
+            box-shadow: 0 4px 15px rgba(6, 78, 59, 0.05);
+        }
+
+        .route-page .section-title {
+            color: var(--emerald);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .route-page .section-icon {
+            color: var(--teal);
+        }
+
+        /* Compact Summary Cards */
+
+        .route-page .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--bright-emerald);
+            border-radius: 12px;
+            padding: 12px 15px;
+            height: 100%;
+            box-shadow: 0 3px 10px rgba(6, 78, 59, 0.04);
+        }
+
+        .route-page .summary-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ECFDF5;
+            color: var(--emerald);
+            font-size: 17px;
+        }
+
+        .route-page .summary-label {
+            color: #64748B;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .route-page .summary-value {
+            color: var(--emerald);
+            font-size: 19px;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .route-page .summary-note {
+            color: #94A3B8;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        /* Shipment Form */
+
+        .route-page .form-label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+
+        .route-page .form-select {
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 11px 12px;
+            font-size: 14px;
+        }
+
+        .route-page .form-select:focus {
+            border-color: var(--bright-emerald);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .route-page .route-btn {
+            background: var(--emerald);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .route-page .route-btn:hover {
+            background: #086348;
+            color: white;
+        }
+
+        /* Shipment Route Details */
+
+        .route-page .route-info {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .route-page .route-location {
+            color: var(--emerald);
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .route-page .route-arrow {
+            color: var(--gold);
+            font-size: 22px;
+        }
+
+        .route-page .status-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Map */
+
+        .route-page .map-container {
+            height: 420px;
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            background: #E8F0EC;
+        }
+
+        .route-page #routeMap {
+            height: 100%;
+            width: 100%;
+        }
+
+        .route-page .map-placeholder {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #64748B;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .route-page .map-placeholder i {
+            font-size: 42px;
+            color: var(--teal);
+            margin-bottom: 12px;
+        }
+
+        /* Information Notice */
+
+        .route-page .data-notice {
+            background: #FFFBEB;
+            border: 1px solid #F1D99A;
+            border-left: 5px solid var(--gold);
+            border-radius: 10px;
+            padding: 15px 18px;
+            color: #684F16;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Empty State */
+
+        .route-page .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #64748B;
+        }
+
+        .route-page .empty-state i {
+            font-size: 34px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 768px) {
+            .route-page .content-card {
+                padding: 17px;
+            }
+
+            .route-page .map-container {
+                height: 300px;
+            }
+
+            .route-page .summary-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page route-page">
+
+<!-- Header -->
+<header class="app-header">
+
+    <a href="{{ url_for('dashboard') }}"
+       class="brand brand-link"
+       aria-label="OptiChain dashboard">
+
+        <img src="{{ url_for('serve_project_image',
+                             filename='optichain_logo_emerald_gold.png') }}"
+             alt="OptiChain"
+             class="brand-logo">
+    </a>
+
+    <div class="header-user">
+        <span>{{ session['username'] }} ({{ session['role'] }})</span>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+
+</header>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+
+        <nav class="sidebar-nav">
+
+            <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+
+            <a href="{{ url_for('suppliers') }}" class="sidebar-link">
+                <i class="bi bi-people-fill"></i>
+                <span>Supplier Management</span>
+            </a>
+
+            <a href="{{ url_for('procurement') }}" class="sidebar-link">
+                <i class="bi bi-cart-check-fill"></i>
+                <span>Procurement Management</span>
+            </a>
+
+            <a href="{{ url_for('inventory') }}" class="sidebar-link">
+                <i class="bi bi-box-seam-fill"></i>
+                <span>Inventory Management</span>
+            </a>
+
+            <a href="{{ url_for('shipments') }}" class="sidebar-link">
+                <i class="bi bi-truck"></i>
+                <span>Shipment Tracking</span>
+            </a>
+
+            <a href="{{ url_for('historical_records') }}" class="sidebar-link">
+                <i class="bi bi-database-fill"></i>
+                <span>Historical Records</span>
+            </a>
+
+            <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+
+            <a href="{{ url_for('ai_delivery_intelligence') }}"
+               class="sidebar-link">
+                <i class="bi bi-robot"></i>
+                <span>AI Delivery Intelligence</span>
+            </a>
+
+            <a href="{{ url_for('ai_demand_inventory') }}"
+               class="sidebar-link">
+                <i class="bi bi-boxes"></i>
+                <span>AI Demand &amp; Inventory</span>
+            </a>
+
+            <a href="{{ url_for('route_optimization') }}"
+               class="sidebar-link active">
+                <i class="bi bi-signpost-split"></i>
+                <span>Route Optimization</span>
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+
+        <!-- Page Heading -->
+        <div class="mb-4">
+
+            <h3 class="page-title">
+                <i class="bi bi-signpost-split me-2"></i>
+                Logistics &amp; Route Optimization
+            </h3>
+
+            <p class="page-subtitle mb-0">
+                Calculate road routes and review shipment travel distance
+                and estimated journey duration.
+            </p>
+
+        </div>
+
+        <!-- Information Notice -->
+        <div class="data-notice mb-4">
+
+            <i class="bi bi-info-circle-fill me-2"></i>
+
+            <strong>Routing information:</strong>
+
+            OptiChain uses OpenStreetMap road data and the OSRM routing
+            service. Travel duration is an estimate based on road-network
+            information and does not include live traffic conditions.
+
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        <i class="bi bi-truck"></i>
+                    </div>
+
+                    <div class="summary-label">Available Shipments</div>
+
+                    <div class="summary-value">
+                        {{ shipments|length }}
+                    </div>
+
+                    <div class="summary-note">
+                        Records with origin and destination
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        <i class="bi bi-map"></i>
+                    </div>
+
+                    <div class="summary-label">Routing Service</div>
+
+                    <div class="summary-value" style="font-size:17px;">
+                        OSRM
+                    </div>
+
+                    <div class="summary-note">
+                        Open-source road routing engine
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        <i class="bi bi-globe-asia-australia"></i>
+                    </div>
+
+                    <div class="summary-label">Map Data</div>
+
+                    <div class="summary-value" style="font-size:17px;">
+                        OpenStreetMap
+                    </div>
+
+                    <div class="summary-note">
+                        Open geographic road data
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Shipment Selection -->
+        <div class="content-card mb-4">
+
+            <div class="mb-4">
+
+                <h5 class="section-title mb-1">
+                    <i class="bi bi-search me-2 section-icon"></i>
+                    Select Shipment
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Choose an existing shipment to calculate its road route.
+                </p>
+
+            </div>
+
+            {% if shipments %}
+
+            <form method="POST"
+                  action="{{ url_for('route_optimization') }}">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-9">
+
+                        <label for="shipment_id" class="form-label">
+                            Shipment / Tracking Number
+                        </label>
+
+                        <select name="shipment_id"
+                                id="shipment_id"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select a shipment</option>
+
+                            {% for shipment in shipments %}
+
+                            <option value="{{ shipment.shipment_id }}"
+                                {% if route_shipment and shipment.shipment_id == route_shipment.shipment_id %}
+                                    selected
+                                {% endif %}>
+
+                                {{ shipment.tracking_number }}
+                                | {{ shipment.origin }} →
+                                {{ shipment.destination }}
+                                | {{ shipment.shipment_status }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-3">
+
+                        <button type="submit" class="route-btn w-100">
+                            <i class="bi bi-signpost-split me-2"></i>
+                            Calculate Route
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-truck"></i>
+
+                <strong>No eligible shipments found</strong>
+
+                <p class="small mb-3">
+                    Add a shipment with both origin and destination
+                    before calculating a route.
+                </p>
+
+                <a href="{{ url_for('shipments') }}"
+                   class="btn btn-sm"
+                   style="background:#064E3B;color:white;">
+
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Go to Shipment Tracking
+
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Shipment Route Details -->
+        <div class="content-card mb-4">
+
+            <h5 class="section-title mb-3">
+                <i class="bi bi-geo-alt me-2 section-icon"></i>
+                Shipment Route Details
+            </h5>
+
+            {% if route_shipment %}
+
+            <div class="route-info">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2 mb-3">
+
+                    <strong>
+                        Tracking Number:
+                        {{ route_shipment.tracking_number }}
+                    </strong>
+
+                    <span class="status-badge bg-light text-dark">
+                        {{ route_shipment.shipment_status }}
+                    </span>
+
+                </div>
+
+                <div class="row align-items-center g-3">
+
+                    <div class="col-md-5">
+
+                        <div class="text-muted small mb-1">
+                            Origin
+                        </div>
+
+                        <div class="route-location">
+                            <i class="bi bi-geo-alt-fill me-1"></i>
+                            {{ route_shipment.origin }}
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-2 text-center">
+                        <i class="bi bi-arrow-right route-arrow"></i>
+                    </div>
+
+                    <div class="col-md-5">
+
+                        <div class="text-muted small mb-1">
+                            Destination
+                        </div>
+
+                        <div class="route-location">
+                            <i class="bi bi-geo-alt-fill me-1"></i>
+                            {{ route_shipment.destination }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Shipping Class
+                        </div>
+
+                        <strong>
+                            {{ route_shipment.shipping_mode or '-' }}
+                        </strong>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Shipment Date
+                        </div>
+
+                        <strong>
+                            {{ route_shipment.shipment_date or '-' }}
+                        </strong>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="text-muted small">
+                            Expected Delivery
+                        </div>
+
+                        <strong>
+                            {{ route_shipment.expected_delivery_date or '-' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-signpost"></i>
+
+                <strong>No shipment selected</strong>
+
+                <p class="small mb-0">
+                    Select a shipment above to view its route details.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Route Distance and Duration -->
+        {% if route_result %}
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        <i class="bi bi-signpost-split"></i>
+                    </div>
+
+                    <div class="summary-label">
+                        Route Distance
+                    </div>
+
+                    <div class="summary-value">
+                        {{ route_result.distance_km }} km
+                    </div>
+
+                    <div class="summary-note">
+                        Calculated road distance
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+
+                    <div class="summary-label">
+                        Estimated Travel Time
+                    </div>
+
+                    <div class="summary-value">
+                        {{ (route_result.duration_minutes / 60) | round(1) }} hours
+                    </div>
+
+                    <div class="summary-note">
+                        OSRM road-network estimate
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        <!-- Route Error -->
+        {% if route_error %}
+
+        <div class="alert alert-warning mb-4" role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ route_error }}
+
+        </div>
+
+        {% endif %}
+
+        <!-- Interactive Route Map -->
+        <div class="content-card mb-4">
+
+            <div class="mb-3">
+
+                <h5 class="section-title mb-1">
+                    <i class="bi bi-map me-2 section-icon"></i>
+                    Interactive Route Map
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    View the calculated road route between the selected locations.
+                </p>
+
+            </div>
+
+            <div class="map-container">
+
+                {% if route_result %}
+
+                <div id="routeMap"></div>
+
+                {% else %}
+
+                <div class="map-placeholder">
+
+                    <i class="bi bi-map"></i>
+
+                    <strong>Route Map</strong>
+
+                    <p class="small mb-0">
+                        Select a shipment and calculate its route
+                        to display the road network here.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <p class="text-muted small mt-3 mb-0">
+                Map data © OpenStreetMap contributors.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Footer -->
+<footer class="app-footer">
+
+    <h6>OptiChain</h6>
+
+    <p>
+        Enterprise Supply Chain Management System with
+        AI-Powered Logistics Optimization
+    </p>
+
+    <small>MBA AIML Project</small>
+
+</footer>
+
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Route Map Initialization -->
+<script>
+
+    {% if route_result %}
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const routeGeometry = {{ route_result.geometry | tojson }};
+
+        const mapElement = document.getElementById("routeMap");
+
+        if (!mapElement || typeof L === "undefined") {
+            console.error("Leaflet map could not be initialized.");
+            return;
+        }
+
+        // Get route coordinates
+        const coordinates = routeGeometry.coordinates;
+
+        if (!coordinates || coordinates.length < 2) {
+            console.error("Route coordinates are unavailable.");
+            return;
+        }
+
+        // Initialize map
+        const routeMap = L.map("routeMap");
+
+        // OpenStreetMap tiles
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }
+        ).addTo(routeMap);
+
+        // Draw route line
+        const routeLayer = L.geoJSON(routeGeometry, {
+
+            style: {
+                color: "#0D9488",
+                weight: 5,
+                opacity: 0.9
+            }
+
+        }).addTo(routeMap);
+
+        // Get origin and destination coordinates
+        const startPoint = coordinates[0];
+        const endPoint = coordinates[coordinates.length - 1];
+
+        // Origin marker
+        const originMarker = L.marker([
+            startPoint[1],
+            startPoint[0]
+        ]).addTo(routeMap);
+
+        originMarker.bindPopup(
+            "<strong>Origin</strong><br>{{ route_shipment.origin | e }}"
+        );
+
+        // Destination marker
+        const destinationMarker = L.marker([
+            endPoint[1],
+            endPoint[0]
+        ]).addTo(routeMap);
+
+        destinationMarker.bindPopup(
+            "<strong>Destination</strong><br>{{ route_shipment.destination | e }}"
+        );
+
+        // Fit map around the complete route
+        if (routeLayer.getLayers().length > 0) {
+
+            routeMap.fitBounds(
+                routeLayer.getBounds(),
+                {
+                    padding: [35, 35]
+                }
+            );
+
+        } else {
+
+            console.error("No route geometry was available.");
+
+        }
+
+    });
+
+    {% endif %}
+
+</script>
+
+</body>
+</html>

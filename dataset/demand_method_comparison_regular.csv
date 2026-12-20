@@ -1,0 +1,73 @@
+category,active_months,method,MAE,RMSE
+Accessories,28,Previous Month,0.0,0.0
+Accessories,28,Previous Year,201.67,204.61
+Accessories,28,3-Month Moving Average,0.0,0.0
+Baseball & Softball,33,Previous Month,2.33,4.2
+Baseball & Softball,33,Previous Year,56.33,58.08
+Baseball & Softball,33,3-Month Moving Average,4.61,6.24
+Boxing & MMA,33,Previous Month,20.83,30.99
+Boxing & MMA,33,Previous Year,40.5,43.21
+Boxing & MMA,33,3-Month Moving Average,34.5,42.77
+Camping & Hiking,34,Previous Month,86.83,173.73
+Camping & Hiking,34,Previous Year,288.67,338.42
+Camping & Hiking,34,3-Month Moving Average,150.89,210.99
+Cardio Equipment,34,Previous Month,193.33,423.18
+Cardio Equipment,34,Previous Year,790.33,953.81
+Cardio Equipment,34,3-Month Moving Average,388.28,561.91
+Cleats,34,Previous Month,386.83,817.38
+Cleats,34,Previous Year,1527.83,1848.66
+Cleats,34,3-Month Moving Average,775.83,1108.96
+Electronics,28,Previous Month,0.0,0.0
+Electronics,28,Previous Year,350.33,352.02
+Electronics,28,3-Month Moving Average,0.0,0.0
+Fishing,34,Previous Month,97.83,224.36
+Fishing,34,Previous Year,358.67,425.8
+Fishing,34,3-Month Moving Average,192.28,279.33
+Fitness Accessories,30,Previous Month,2.33,3.51
+Fitness Accessories,30,Previous Year,30.83,31.6
+Fitness Accessories,30,3-Month Moving Average,2.56,3.48
+Girls' Apparel,28,Previous Month,0.0,0.0
+Girls' Apparel,28,Previous Year,116.17,118.19
+Girls' Apparel,28,3-Month Moving Average,0.0,0.0
+Golf Apparel,33,Previous Month,9.33,15.44
+Golf Apparel,33,Previous Year,27.33,28.86
+Golf Apparel,33,3-Month Moving Average,13.89,17.01
+Golf Balls,28,Previous Month,0.0,0.0
+Golf Balls,28,Previous Year,157.33,160.2
+Golf Balls,28,3-Month Moving Average,0.0,0.0
+Golf Gloves,33,Previous Month,17.67,30.73
+Golf Gloves,33,Previous Year,73.0,82.15
+Golf Gloves,33,3-Month Moving Average,25.06,34.59
+Golf Shoes,33,Previous Month,18.67,32.39
+Golf Shoes,33,Previous Year,31.83,40.92
+Golf Shoes,33,3-Month Moving Average,37.5,50.56
+Hockey,29,Previous Month,9.0,15.59
+Hockey,29,Previous Year,50.67,52.9
+Hockey,29,3-Month Moving Average,9.0,12.73
+Hunting & Shooting,33,Previous Month,10.67,18.12
+Hunting & Shooting,33,Previous Year,32.83,33.7
+Hunting & Shooting,33,3-Month Moving Average,20.22,26.54
+Indoor/Outdoor Games,34,Previous Month,289.33,630.97
+Indoor/Outdoor Games,34,Previous Year,1257.17,1496.09
+Indoor/Outdoor Games,34,3-Month Moving Average,564.17,835.18
+Lacrosse,33,Previous Month,6.17,9.67
+Lacrosse,33,Previous Year,29.67,33.04
+Lacrosse,33,3-Month Moving Average,13.56,16.7
+Men's Footwear,34,Previous Month,117.83,257.88
+Men's Footwear,34,Previous Year,461.17,551.28
+Men's Footwear,34,3-Month Moving Average,233.94,338.42
+Shop By Sport,34,Previous Month,196.67,399.8
+Shop By Sport,34,Previous Year,686.5,817.41
+Shop By Sport,34,3-Month Moving Average,343.83,497.93
+Tennis & Racquet,28,Previous Month,0.0,0.0
+Tennis & Racquet,28,Previous Year,35.83,36.81
+Tennis & Racquet,28,3-Month Moving Average,0.0,0.0
+Trade-In,33,Previous Month,5.83,9.64
+Trade-In,33,Previous Year,92.33,93.18
+Trade-In,33,3-Month Moving Average,8.17,9.86
+Water Sports,34,Previous Month,93.5,199.93
+Water Sports,34,Previous Year,319.0,372.42
+Water Sports,34,3-Month Moving Average,181.0,252.78
+Women's Apparel,34,Previous Month,345.17,773.23
+Women's Apparel,34,Previous Year,1313.17,1556.54
+Women's Apparel,34,3-Month Moving Average,667.39,968.17

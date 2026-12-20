@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Demand & Inventory Intelligence | OptiChain</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --emerald: #064E3B;
+            --bright-emerald: #10B981;
+            --teal: #0D9488;
+            --gold: #D6B56D;
+            --background: #F4F8F6;
+            --text: #1F2937;
+            --border: #E2E8F0;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+
+        /* Cards */
+        .content-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(6, 78, 59, 0.05);
+        }
+
+        .section-title {
+            color: var(--emerald);
+            font-weight: 700;
+            font-size: 19px;
+        }
+
+        .section-icon {
+            color: var(--teal);
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--bright-emerald);
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(6, 78, 59, 0.04);
+        }
+
+        .summary-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ECFDF5;
+            color: var(--emerald);
+            font-size: 21px;
+        }
+
+        .summary-label {
+            color: #64748B;
+            font-size: 13px;
+            margin-top: 13px;
+        }
+
+        .summary-value {
+            color: var(--emerald);
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .summary-note {
+            color: #94A3B8;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* Information notice */
+        .data-notice {
+            background: #FFFBEB;
+            border: 1px solid #F1D99A;
+            border-left: 5px solid var(--gold);
+            border-radius: 10px;
+            padding: 16px 19px;
+            color: #684F16;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Forms */
+        .form-label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+
+        .form-select {
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .form-select:focus {
+            border-color: var(--bright-emerald);
+            box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+        }
+
+        /* Chart */
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+
+        /* Tables */
+        .table-responsive {
+            border-radius: 9px;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: var(--emerald);
+            color: white;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 14px 12px;
+            border-color: #176B52;
+        }
+
+        .table td {
+            font-size: 13px;
+            vertical-align: middle;
+            white-space: nowrap;
+            padding: 12px;
+            color: #374151;
+        }
+
+        .table tbody tr:hover {
+            background: #F0FDF4;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stock-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+/* AI Demand & Inventory - Summary Cards */
+.ai-demand-page .summary-card {
+    height: auto;
+    min-height: 180px;
+    padding: 16px;
+}
+
+.ai-demand-page .summary-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+}
+
+.ai-demand-page .summary-value {
+    font-size: 24px;
+}
+
+/* AI Demand & Inventory - Historical Data Cards */
+.ai-demand-page .historical-summary-card {
+    border-left: 4px solid #D6B56D;
+}
+
+.ai-demand-page .historical-summary-card .summary-icon {
+    background: #FBF5E7;
+    color: #A77B2B;
+}
+
+/* Live Inventory Card */
+.ai-demand-page .live-summary-card {
+    border-left: 4px solid #10B981;
+}
+
+.ai-demand-page .live-summary-card .summary-icon {
+    background: #ECFDF5;
+    color: #064E3B;
+}
+
+/* Inventory Alert Card */
+.ai-demand-page .alert-summary-card {
+    border-left: 4px solid #DC6B62;
+}
+
+.ai-demand-page .alert-summary-card .summary-icon {
+    background: #FEF2F2;
+    color: #DC6B62;
+}
+    /* Historical Demand Table */
+.ai-demand-page .historical-table thead th {
+    background: #A77B2B;
+    color: #FFFFFF;
+    border-color: #C49A45;
+}
+
+.ai-demand-page .historical-table tbody tr:hover {
+    background: #FBF5E7;
+}
+        /* Footer */
+        footer {
+            background: var(--emerald);
+            color: white;
+            text-align: center;
+            padding: 16px;
+            border-top: 3px solid var(--gold);
+        }
+
+        footer small {
+            color: #D1E7DD;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+        
+
+            .content-card {
+                padding: 17px;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page ai-demand-page">
+
+
+<!-- Header -->
+<header class="app-header">
+    <a href="{{ url_for('dashboard') }}" class="brand brand-link"
+       aria-label="OptiChain dashboard">
+        <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+             alt="OptiChain"
+             class="brand-logo">
+    </a>
+
+    <div class="header-user">
+        <span>{{ session['username'] }} ({{ session['role'] }})</span>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+</header>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <nav class="sidebar-nav">
+
+            <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+
+            <a href="{{ url_for('suppliers') }}" class="sidebar-link">
+                <i class="bi bi-people-fill"></i>
+                <span>Supplier Management</span>
+            </a>
+
+            <a href="{{ url_for('procurement') }}" class="sidebar-link">
+                <i class="bi bi-cart-check-fill"></i>
+                <span>Procurement Management</span>
+            </a>
+
+            <a href="{{ url_for('inventory') }}" class="sidebar-link">
+                <i class="bi bi-box-seam-fill"></i>
+                <span>Inventory Management</span>
+            </a>
+
+            <a href="{{ url_for('shipments') }}" class="sidebar-link">
+                <i class="bi bi-truck"></i>
+                <span>Shipment Tracking</span>
+            </a>
+
+            <a href="{{ url_for('historical_records') }}" class="sidebar-link">
+                <i class="bi bi-database-fill"></i>
+                <span>Historical Records</span>
+            </a>
+
+            <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+
+            <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
+                <i class="bi bi-robot"></i>
+                <span>AI Delivery Intelligence</span>
+            </a>
+
+            <a href="{{ url_for('ai_demand_inventory') }}"
+               class="sidebar-link active">
+                <i class="bi bi-boxes"></i>
+                <span>AI Demand &amp; Inventory</span>
+            </a>
+            <a href="{{ url_for('route_optimization') }}"
+   class="sidebar-link">
+    <i class="bi bi-signpost-split"></i>
+    <span>Route Optimization</span>
+</a>
+
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+
+        <!-- Page Heading -->
+        <div class="mb-4">
+            <h3 class="page-title">
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                AI Demand & Inventory Intelligence
+            </h3>
+
+            <p class="page-subtitle mb-0">
+                Analyse historical product demand and monitor current inventory levels.
+            </p>
+        </div>
+
+        <!-- Data Notice -->
+        <div class="data-notice mb-4">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>Historical data notice:</strong>
+            The demand analysis uses DataCo records covering January 2015
+            to January 2018. These figures are for historical analysis and
+            demonstration purposes. They should not be treated as current
+            demand forecasts.
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-card historical-summary-card">
+                    <div class="summary-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <div class="summary-label">Total Historical Demand</div>
+
+                    <div class="summary-value">
+                        {{ "{:,.0f}".format(total_historical_demand) }}
+                    </div>
+
+                    <div class="summary-note">
+                        Recorded quantities across all categories
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-card historical-summary-card">
+                    <div class="summary-icon">
+                        <i class="bi bi-tags"></i>
+                    </div>
+
+                    <div class="summary-label">Product Categories</div>
+
+                    <div class="summary-value">
+                        {{ categories|length }}
+                    </div>
+
+                    <div class="summary-note">
+                        Categories in historical demand data
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-card live-summary-card">
+                    <div class="summary-icon">
+                        <i class="bi bi-boxes"></i>
+                    </div>
+
+                    <div class="summary-label">Current Available Stock</div>
+
+                    <div class="summary-value">
+                        {{ "{:,.0f}".format(total_stock) }}
+                    </div>
+
+                    <div class="summary-note">
+                        Units recorded in OptiChain inventory
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="summary-card live-summary-card">
+                    <div class="summary-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <div class="summary-label">Products Requiring Attention</div>
+
+                    <div class="summary-value">
+                        {{ inventory_alerts|length }}
+                    </div>
+
+                    <div class="summary-note">
+                        At or below their reorder level
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Historical Demand Analysis -->
+        <div class="content-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+                <div>
+                    <h5 class="section-title mb-1">
+                        <i class="bi bi-bar-chart-line me-2 section-icon"></i>
+                        Historical Demand Analysis
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Monthly product demand by category
+                    </p>
+                </div>
+
+                <div style="min-width: 220px;">
+                    <label for="categorySelect" class="form-label">
+                        Select Product Category
+                    </label>
+
+                    <select id="categorySelect" class="form-select">
+                        {% for category in categories %}
+                        <option value="{{ category }}"
+                            {% if category == 'Electronics' %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="chart-container">
+                <canvas id="demandChart"></canvas>
+            </div>
+
+            <p class="text-muted small mt-3 mb-0">
+                <i class="bi bi-calendar3 me-1"></i>
+                Historical period: January 2015 – January 2018
+            </p>
+
+        </div>
+        
+
+<!-- Interactive Next-Month Demand Forecast -->
+<div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div>
+            <h5 class="section-title mb-1">Next-Month Demand Forecast</h5>
+            <p class="text-muted small mb-0">
+                Explore category-wise demand estimates.
+            </p>
+        </div>
+
+        <span class="badge bg-light text-dark border">
+            Historical Baseline Forecast
+        </span>
+    </div>
+
+    <div class="data-notice mb-3">
+        Forecast period: <strong>{{ forecast_month }}</strong>.
+        Estimates use the Previous Month method, based on demand recorded in
+        <strong>{{ forecast_source_month }}</strong>.
+        These are historical demonstration estimates, not current demand predictions.
+    </div>
+
+<!-- Forecast Summary -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="p-3 rounded-3 border"
+             style="background:#F4F8F6;">
+            <small class="text-muted">Total Forecast Demand</small>
+            <h4 class="fw-bold mb-0 mt-1" style="color:#064E3B;"
+                id="totalForecastDemand">0</h4>
+            <small class="text-muted">All product categories</small>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="p-3 rounded-3 border"
+             style="background:#F4F8F6;">
+            <small class="text-muted">Highest-Demand Category</small>
+            <h4 class="fw-bold mb-0 mt-1" style="color:#064E3B;"
+                id="highestForecastCategory">-</h4>
+            <small class="text-muted" id="highestForecastValue">
+                Forecast demand: -
+            </small>
+        </div>
+    </div>
+
+</div>
+
+    <div class="row align-items-end g-3 mb-4">
+
+        <div class="col-md-6">
+            <label for="forecastCategory" class="form-label fw-semibold">
+                Select Product Category
+            </label>
+
+           
+<select id="forecastCategory" class="form-select">
+
+    <option value="all" selected>All Categories</option>
+
+    {% for item in next_month_forecast %}
+        <option value="{{ item.category }}">
+            {{ item.category }}
+        </option>
+    {% endfor %}
+
+</select>
+
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold d-block">
+                Display Format
+            </label>
+
+            <div class="btn-group" role="group">
+                <button type="button"
+                        class="btn btn-success"
+                        id="forecastTableBtn">
+                    Table
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-success"
+                        id="forecastChartBtn">
+                    Chart
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Forecast Table -->
+    <div id="forecastTableView">
+        <div class="table-responsive historical-table">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Product Category</th>
+                        <th>Previous Month Demand</th>
+                        <th>Forecasted Demand</th>
+                    </tr>
+                </thead>
+
+                <tbody id="forecastTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Forecast Chart -->
+    <div id="forecastChartView" style="display:none;">
+        <div style="height:320px;">
+            <canvas id="forecastCategoryChart"></canvas>
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3 mb-0">
+        The Previous Month method carries forward the latest recorded
+        category demand. No live inventory quantities are changed.
+    </p>
+
+</div>
+
+<!-- Live Inventory Status -->
+        <div class="content-card mb-4">
+
+            <div class="mb-3">
+                <h5 class="section-title mb-1">
+                    <i class="bi bi-boxes me-2 section-icon"></i>
+                    Live Inventory Status
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Current stock quantities and reorder levels from OptiChain.
+                </p>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>SKU</th>
+                            <th>Available Stock</th>
+                            <th>Reorder Level</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for product in inventory %}
+                        <tr>
+                            <td>{{ product.product_id }}</td>
+
+                            <td class="fw-semibold">
+                                {{ product.product_name }}
+                            </td>
+
+                            <td>{{ product.product_category or '-' }}</td>
+
+                            <td>{{ product.sku or '-' }}</td>
+
+                            <td>
+                                {{ product.quantity_available or 0 }}
+                            </td>
+
+                            <td>
+                                {{ product.reorder_level or 0 }}
+                            </td>
+
+                            <td>
+                                {% if (product.quantity_available or 0) <= (product.reorder_level or 0) %}
+                                    <span class="badge bg-danger stock-badge">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>
+                                        Low Stock
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success stock-badge">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        In Stock
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                No inventory records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+<!-- ========================================= -->
+<!-- INVENTORY ALERTS & RECOMMENDATIONS -->
+<!-- ========================================= -->
+
+<div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+
+        <h5 class="section-title mb-0">
+            <i class="bi bi-exclamation-circle me-2 section-icon"></i>
+            Inventory Alerts & Recommendations
+        </h5>
+
+        <span class="badge bg-light text-dark border">
+            Live Inventory
+        </span>
+
+    </div>
+
+    <p class="text-muted small mb-3">
+        Monitor product stock levels and identify items that need replenishment.
+    </p>
+
+    <!-- Search and Filters -->
+    <div class="row g-3 mb-3">
+
+        <div class="col-md-6">
+            <input type="text"
+                   id="inventoryAlertSearch"
+                   class="form-control"
+                   placeholder="Search product name or SKU...">
+        </div>
+
+        <div class="col-md-6">
+            <div class="btn-group w-100" role="group">
+
+                <button type="button"
+                        class="btn btn-success"
+                        id="allInventoryBtn">
+                    All Inventory
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-success"
+                        id="lowStockBtn">
+                    Low Stock
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Inventory Records -->
+    {% if inventory %}
+
+        <div id="inventoryAlertList">
+
+            {% for product in inventory %}
+
+                {% set stock = product.quantity_available or 0 %}
+                {% set reorder = product.reorder_level or 0 %}
+
+                <div class="inventory-alert-item border rounded-3 p-3 mb-2"
+                     data-name="{{ product.product_name | lower }}"
+                     data-sku="{{ product.sku | default('', true) | lower }}"
+                     data-status="{{ 'low' if stock <= reorder else 'normal' }}">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                        <div>
+
+                            <strong>{{ product.product_name }}</strong>
+
+                            <div class="text-muted small mt-1">
+                                SKU: {{ product.sku or 'Not available' }}
+                            </div>
+
+                            <div class="small mt-2">
+                                Available stock:
+                                <strong>{{ stock }}</strong> units
+
+                                <span class="mx-2">|</span>
+
+                                Reorder level:
+                                <strong>{{ reorder }}</strong> units
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            {% if stock <= reorder %}
+
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    Low Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Stock Available
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% if stock <= reorder %}
+
+                        <div class="small mt-2 text-muted">
+                            <strong>Recommendation:</strong>
+                            Review this product's stock and consider replenishment.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div id="inventoryNoResults"
+             class="alert alert-light border text-center"
+             style="display:none;">
+            No matching inventory records found.
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-light border mb-0">
+            No inventory records are currently available.
+        </div>
+
+    {% endif %}
+
+    <p class="text-muted small mt-3 mb-0">
+        Low-stock alerts appear when available quantity is at or below
+        the configured reorder level. These alerts use live inventory
+        values and do not calculate replenishment quantities from historical
+        DataCo data.
+    </p>
+
+</div>
+        
+
+        <!-- Demand Forecasting Model Evaluation -->
+        <div class="content-card mb-4">
+
+            <div class="mb-4">
+                <h5 class="section-title mb-1">
+                    <i class="bi bi-clipboard2-pulse me-2 section-icon"></i>
+                    Demand Forecasting Model Evaluation
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Comparison of three forecasting methods using historical demand data.
+                </p>
+            </div>
+
+            <div class="data-notice mb-4">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong>Evaluation period:</strong>
+                The methods were tested against the final six months
+                of the historical dataset, from August 2017 to January 2018.
+                Lower MAE and RMSE values indicate smaller prediction errors.
+            </div>
+
+            <!-- All Categories -->
+            <h6 class="section-title mb-3">
+                All Categories
+                <span class="text-muted fw-normal small">
+                    ({{ total_evaluated_categories }} categories)
+                </span>
+            </h6>
+
+            <div class="table-responsive historical-table mb-4">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Forecasting Method</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in all_evaluation %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.method }}</td>
+                            <td>{{ "%.2f"|format(item.MAE) }}</td>
+                            <td>{{ "%.2f"|format(item.RMSE) }}</td>
+                            <td>
+                                {% if item.method == best_all_method %}
+                                    <span class="badge bg-success">
+                                        Best Result
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Regular Demand Categories -->
+            <h6 class="section-title mb-3">
+                Regular-Demand Categories
+                <span class="text-muted fw-normal small">
+                    ({{ regular_evaluated_categories }} categories)
+                </span>
+            </h6>
+
+            <div class="table-responsive historical-table">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Forecasting Method</th>
+                            <th>MAE</th>
+                            <th>RMSE</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in regular_evaluation %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.method }}</td>
+                            <td>{{ "%.2f"|format(item.MAE) }}</td>
+                            <td>{{ "%.2f"|format(item.RMSE) }}</td>
+                            <td>
+                                {% if item.method == best_regular_method %}
+                                    <span class="badge bg-success">
+                                        Best Result
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="alert alert-success mt-4 mb-3">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <strong>Best-performing method:</strong>
+                {{ best_all_method }} for all categories and
+                {{ best_regular_method }} for regular-demand categories.
+            </div>
+
+            <p class="text-muted small mb-0">
+                <strong>Evaluation note:</strong>
+                Categories with at least 28 active months were included
+                in the regular-demand group. MAE and RMSE represent the
+                average of category-level error scores. These results
+                describe historical performance and do not establish
+                accuracy for current demand.
+            </p>
+
+        </div>
+
+        <!-- Category Summary -->
+<div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+
+        <h5 class="section-title mb-0">
+            <i class="bi bi-clipboard-data me-2 section-icon"></i>
+            Category-wise Demand Summary
+        </h5>
+
+        <span class="badge"
+              style="background:#FBF5E7; color:#A77B2B;">
+            Historical Data
+        </span>
+
+    </div>
+
+    <p class="text-muted small mb-3">
+        Top 5 categories ranked by recorded historical demand.
+    </p>
+
+    <div class="table-responsive historical-table">
+        <table class="table table-bordered table-hover">
+
+            <thead>
+                <tr>
+                    <th>Product Category</th>
+                    <th>Total Historical Demand</th>
+                    <th>Average Monthly Demand</th>
+                    <th>Active Months</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in category_summary %}
+                <tr>
+                    <td class="fw-semibold">{{ item.category }}</td>
+
+                    <td>
+                        {{ "{:,.0f}".format(item.total_demand) }}
+                    </td>
+
+                    <td>
+                        {{ "{:,.2f}".format(item.average_monthly_demand) }}
+                    </td>
+
+                    <td>{{ item.active_months }}</td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="4"
+                        class="text-center text-muted py-4">
+                        No historical demand records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+
+        <small class="text-muted">
+            Showing {{ category_summary|length }} of
+            {{ categories|length }} categories
+        </small>
+
+        <a href="{{ url_for('all_category_demand') }}"
+           class="btn btn-sm"
+           style="background:#064E3B; color:white; border-radius:7px; padding:9px 16px;">
+
+            <i class="bi bi-grid-3x3-gap me-2"></i>
+            View All Categories
+            <i class="bi bi-arrow-right ms-1"></i>
+
+        </a>
+
+    </div>
+
+</div>
+    </main>
+
+  </div>
+  <footer class="app-footer">
+    <h6>OptiChain</h6>
+    <p>
+        Enterprise Supply Chain Management System with
+        AI-Powered Logistics Optimization
+    </p>
+    <small>MBA AIML Project</small>
+</footer>
+
+    <!-- Demand Chart Script -->
+    <script>
+        const monthlyLabels = {{ monthly_labels | tojson }};
+        const demandData = {{ demand_chart | tojson }};
+
+        const categorySelect = document.getElementById("categorySelect");
+        const chartCanvas = document.getElementById("demandChart");
+
+        function getCategoryData(categoryName) {
+            return demandData.find(
+                item => item.category === categoryName
+            );
+        }
+
+        const initialCategory = categorySelect.value;
+        const initialData = getCategoryData(initialCategory);
+
+        const demandChart = new Chart(chartCanvas, {
+            type: "line",
+
+            data: {
+                labels: monthlyLabels,
+
+                datasets: [{
+                    label: initialCategory + " Demand",
+                    data: initialData ? initialData.values : [],
+                    borderColor: "#D6B56D",
+                    backgroundColor: "rgba(214, 181, 109, 0.15)",
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2,
+                    pointHoverRadius: 5
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: "top"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return "Demand: " +
+                                    Number(context.raw).toLocaleString("en-IN");
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Month"
+                        },
+
+                        ticks: {
+                            maxTicksLimit: 12,
+                            maxRotation: 45,
+                            minRotation: 0
+                        },
+
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Demand Quantity"
+                        }
+                    }
+                }
+            }
+        });
+
+        categorySelect.addEventListener("change", function() {
+
+            const selectedCategory = this.value;
+            const selectedData = getCategoryData(selectedCategory);
+
+            demandChart.data.datasets[0].label =
+                selectedCategory + " Demand";
+
+            demandChart.data.datasets[0].data =
+                selectedData ? selectedData.values : [];
+
+            demandChart.update();
+        });
+    </script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const forecastData = {{ next_month_forecast | tojson }};
+
+    const categorySelect = document.getElementById("forecastCategory");
+    const tableBody = document.getElementById("forecastTableBody");
+
+    const tableView = document.getElementById("forecastTableView");
+    const chartView = document.getElementById("forecastChartView");
+
+    const tableBtn = document.getElementById("forecastTableBtn");
+    const chartBtn = document.getElementById("forecastChartBtn");
+
+    let forecastChart = null;
+
+    
+function updateForecast() {
+
+    const selectedCategory = categorySelect.value;
+
+// Calculate overall forecast summary
+const totalDemand = forecastData.reduce(
+    (sum, item) => sum + Number(item.forecast_demand),
+    0
+);
+
+const highestCategory = forecastData.reduce(
+    (highest, item) =>
+        Number(item.forecast_demand) > Number(highest.forecast_demand)
+            ? item
+            : highest,
+    forecastData[0]
+);
+
+document.getElementById("totalForecastDemand").textContent =
+    totalDemand.toLocaleString();
+
+document.getElementById("highestForecastCategory").textContent =
+    highestCategory.category;
+
+document.getElementById("highestForecastValue").textContent =
+    "Forecast demand: " +
+    Number(highestCategory.forecast_demand).toLocaleString();
+
+
+    let filteredData;
+
+    if (selectedCategory === "all") {
+        filteredData = forecastData;
+    } else {
+        filteredData = forecastData.filter(
+            entry => entry.category === selectedCategory
+        );
+    }
+
+    // Update table
+    tableBody.innerHTML = filteredData.map(item => `
+        <tr>
+            <td>${item.category}</td>
+            <td>${Number(item.previous_month_demand).toLocaleString()}</td>
+            <td class="fw-semibold text-success">
+                ${Number(item.forecast_demand).toLocaleString()}
+            </td>
+        </tr>
+    `).join("");
+
+    // Update chart
+    if (forecastChart) {
+        forecastChart.destroy();
+    }
+
+    const canvas = document.getElementById("forecastCategoryChart");
+
+    const chartLabels = selectedCategory === "all"
+        ? filteredData.map(item => item.category)
+        : ["Previous Month", "Forecasted Demand"];
+
+    const chartValues = selectedCategory === "all"
+        ? filteredData.map(item => item.forecast_demand)
+        : [
+            filteredData[0].previous_month_demand,
+            filteredData[0].forecast_demand
+        ];
+
+    forecastChart = new Chart(canvas, {
+        type: "bar",
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: selectedCategory === "all"
+                    ? "Forecasted Demand"
+                    : selectedCategory,
+                data: chartValues,
+                backgroundColor: selectedCategory === "all"
+                    ? "#0D9488"
+                    : ["#D6B56D", "#0D9488"],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: selectedCategory === "all"
+                        ? "Forecast by Product Category"
+                        : selectedCategory + " Demand"
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Demand Quantity"
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+    // Category selection
+    categorySelect.addEventListener("change", updateForecast);
+
+    // Table view
+    tableBtn.addEventListener("click", function () {
+        tableView.style.display = "block";
+        chartView.style.display = "none";
+
+        tableBtn.classList.replace("btn-outline-success", "btn-success");
+        chartBtn.classList.replace("btn-success", "btn-outline-success");
+    });
+
+    // Chart view
+    chartBtn.addEventListener("click", function () {
+        tableView.style.display = "none";
+        chartView.style.display = "block";
+
+        chartBtn.classList.replace("btn-outline-success", "btn-success");
+        tableBtn.classList.replace("btn-success", "btn-outline-success");
+
+        updateForecast();
+    });
+
+    // Initial display
+    updateForecast();
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("inventoryAlertSearch");
+    const allButton = document.getElementById("allInventoryBtn");
+    const lowButton = document.getElementById("lowStockBtn");
+
+    const items = document.querySelectorAll(".inventory-alert-item");
+    const noResults = document.getElementById("inventoryNoResults");
+
+    if (!searchInput || !allButton || !lowButton) return;
+
+    let currentFilter = "all";
+
+    function filterInventory() {
+
+        const searchText = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        items.forEach(item => {
+
+            const name = item.dataset.name || "";
+            const sku = item.dataset.sku || "";
+            const status = item.dataset.status;
+
+            const matchesSearch =
+                name.includes(searchText) ||
+                sku.includes(searchText);
+
+            const matchesFilter =
+                currentFilter === "all" || status === "low";
+
+            const visible = matchesSearch && matchesFilter;
+
+            item.style.display = visible ? "block" : "none";
+
+            if (visible) visibleCount++;
+        });
+
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterInventory);
+
+    allButton.addEventListener("click", function () {
+
+        currentFilter = "all";
+
+        allButton.classList.replace(
+            "btn-outline-success", "btn-success"
+        );
+
+        lowButton.classList.replace(
+            "btn-success", "btn-outline-success"
+        );
+
+        filterInventory();
+    });
+
+    lowButton.addEventListener("click", function () {
+
+        currentFilter = "low";
+
+        lowButton.classList.replace(
+            "btn-outline-success", "btn-success"
+        );
+
+        allButton.classList.replace(
+            "btn-success", "btn-outline-success"
+        );
+
+        filterInventory();
+    });
+
+    filterInventory();
+
+});
+</script>
+
+</body>
+</html>

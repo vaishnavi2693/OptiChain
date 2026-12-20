@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiChain | AI Delivery Intelligence</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* AI DELIVERY PAGE */
+
+        .ai-delivery-page {
+            --delivery-green: #064E3B;
+            --delivery-teal: #0D9488;
+            --delivery-gold: #D6B56D;
+            --delivery-light: #F4F8F6;
+        }
+
+        .ai-delivery-page .dashboard-content {
+            padding: 24px 28px;
+        }
+
+        .delivery-page-heading {
+            color: var(--delivery-green);
+            font-weight: 700;
+        }
+
+        .delivery-subtitle {
+            font-size: 13px;
+            color: #718078;
+        }
+
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #E6F3ED;
+            color: var(--delivery-green);
+            border: 1px solid #C8E2D5;
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* SUMMARY CARDS */
+
+        .delivery-summary-card {
+            background: #FFFFFF;
+            border: 1px solid #E3ECE7;
+            border-radius: 12px;
+            padding: 17px 19px;
+            height: 100%;
+            box-shadow: 0 3px 12px rgba(6, 78, 59, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .delivery-summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(6, 78, 59, 0.09);
+        }
+
+        .delivery-summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .delivery-summary-label {
+            color: #64756C;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .delivery-summary-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 9px;
+            background: #E8F4EE;
+            color: var(--delivery-green);
+            font-size: 17px;
+        }
+
+        .delivery-summary-value {
+            color: var(--delivery-green);
+            font-size: 25px;
+            font-weight: 700;
+            margin: 0 0 4px;
+        }
+
+        .delivery-summary-note {
+            color: #89958E;
+            font-size: 11px;
+        }
+
+        /* GENERAL CONTENT CARDS */
+
+        .delivery-content-card {
+            background: #FFFFFF;
+            border: 1px solid #E3ECE7;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(6, 78, 59, 0.04);
+        }
+
+        .delivery-section-title {
+            color: var(--delivery-green);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .delivery-section-subtitle {
+            color: #819087;
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .delivery-section-icon {
+            color: var(--delivery-teal);
+            font-size: 25px;
+        }
+
+        /* PREDICTION FORM */
+
+        .prediction-form-card {
+            border-top: 3px solid var(--delivery-green);
+        }
+
+        .prediction-form-card .form-label {
+            color: #34483E;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .prediction-form-card .form-control,
+        .prediction-form-card .form-select {
+            min-height: 41px;
+            border: 1px solid #DCE7E0;
+            border-radius: 7px;
+            background-color: #FBFDFC;
+            color: #34483E;
+            font-size: 13px;
+            box-shadow: none;
+        }
+
+        .prediction-form-card .form-control:focus,
+        .prediction-form-card .form-select:focus {
+            border-color: var(--delivery-teal);
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.10);
+        }
+
+        .prediction-form-card .form-control::placeholder {
+            color: #A0ACA5;
+        }
+
+        .prediction-submit-btn {
+            background: var(--delivery-green);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 7px;
+            padding: 11px 21px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .prediction-submit-btn:hover {
+            background: #0A6650;
+            color: #FFFFFF;
+        }
+
+        /* PREDICTION RESULT */
+
+        .prediction-result {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #EAF6EF;
+            border: 1px solid #B9DEC7;
+            border-left: 4px solid #16834F;
+            border-radius: 9px;
+            padding: 15px 18px;
+            margin-bottom: 20px;
+        }
+
+        .prediction-result-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #D2EBDD;
+            color: #16834F;
+            border-radius: 50%;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .prediction-result-label {
+            color: #537261;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .prediction-result-value {
+            color: #12643E;
+            font-size: 23px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* TABLES */
+
+        .delivery-table {
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .delivery-table thead th {
+            background: #EDF5F0;
+            color: var(--delivery-green);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 12px 10px;
+            border-bottom: 1px solid #D9E8DE;
+            white-space: nowrap;
+        }
+
+        .delivery-table tbody td {
+            color: #4C5D53;
+            padding: 11px 10px;
+            border-color: #EDF1EE;
+            vertical-align: middle;
+        }
+
+        .delivery-table tbody tr:hover {
+            background: #F7FAF8;
+        }
+
+        .predicted-value {
+            color: #16834F;
+            font-weight: 700;
+        }
+
+        .history-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #EAF4EE;
+            color: var(--delivery-green);
+            border: 1px solid #D3E5D9;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .history-btn:hover {
+            background: var(--delivery-green);
+            color: #FFFFFF;
+        }
+
+        /* MODEL PERFORMANCE */
+
+        .selected-model-row {
+            background: #F0F7F2;
+        }
+
+        .selected-model-label {
+            display: inline-block;
+            background: #DCEFE3;
+            color: #176640;
+            border-radius: 12px;
+            padding: 4px 9px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .model-result-note {
+            background: #F0F7F2;
+            border: 1px solid #D5E8DA;
+            border-radius: 8px;
+            padding: 13px 15px;
+            color: #3F6250;
+            font-size: 12px;
+        }
+
+        .model-limitation-note {
+            color: #87938B;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* INFORMATION */
+
+        .delivery-info-card {
+            background: #F7FAF8;
+            border: 1px solid #E0EAE3;
+            border-radius: 10px;
+            padding: 17px 19px;
+        }
+
+        .delivery-info-text {
+            color: #66766D;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 0;
+        }
+
+        .delivery-empty-state {
+            padding: 30px 15px;
+            text-align: center;
+            color: #89958E;
+            font-size: 13px;
+        }
+
+        .delivery-empty-state i {
+            font-size: 30px;
+        }
+
+        /* HISTORICAL DATA NOTICE */
+.delivery-data-notice {
+    background: #FFFBEB;
+    border: 1px solid #F1D99A;
+    border-left: 5px solid var(--delivery-gold);
+    border-radius: 10px;
+    padding: 16px 19px;
+    color: #684F16;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+/* SUMMARY CARD ALIGNMENT */
+.delivery-summary-card {
+    min-height: 180px;
+    height: 100%;
+    padding: 16px;
+}
+
+.delivery-summary-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+}
+
+.delivery-summary-value {
+    font-size: 24px;
+}
+
+/* CONTENT CARDS */
+.delivery-content-card {
+    padding: 25px;
+}
+
+        @media (max-width: 768px) {
+            .ai-delivery-page .dashboard-content {
+                padding: 17px 14px;
+            }
+
+            .delivery-page-heading {
+                font-size: 20px;
+            }
+
+            .delivery-summary-value {
+                font-size: 22px;
+            }
+
+            .prediction-form-card {
+                padding: 18px !important;
+            }
+
+            .prediction-submit-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page ai-delivery-page">
+
+<header class="app-header">
+    <a href="{{ url_for('dashboard') }}"
+       class="brand brand-link"
+       aria-label="OptiChain dashboard">
+
+        <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+             alt="OptiChain"
+             class="brand-logo">
+    </a>
+
+    <div class="header-user">
+        <span>{{ session['username'] }} ({{ session['role'] }})</span>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+</header>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+        <nav class="sidebar-nav">
+
+            <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+
+            <a href="{{ url_for('suppliers') }}" class="sidebar-link">
+                <i class="bi bi-people-fill"></i>
+                <span>Supplier Management</span>
+            </a>
+
+            <a href="{{ url_for('procurement') }}" class="sidebar-link">
+                <i class="bi bi-cart-check-fill"></i>
+                <span>Procurement Management</span>
+            </a>
+
+            <a href="{{ url_for('inventory') }}" class="sidebar-link">
+                <i class="bi bi-box-seam-fill"></i>
+                <span>Inventory Management</span>
+            </a>
+
+            <a href="{{ url_for('shipments') }}" class="sidebar-link">
+                <i class="bi bi-truck"></i>
+                <span>Shipment Tracking</span>
+            </a>
+
+            <a href="{{ url_for('historical_records') }}" class="sidebar-link">
+                <i class="bi bi-database-fill"></i>
+                <span>Historical Records</span>
+            </a>
+
+            <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+
+            <a href="{{ url_for('ai_delivery_intelligence') }}"
+               class="sidebar-link active">
+                <i class="bi bi-robot"></i>
+                <span>AI Delivery Intelligence</span>
+            </a>
+
+            <a href="{{ url_for('ai_demand_inventory') }}" class="sidebar-link">
+                <i class="bi bi-boxes"></i>
+                <span>AI Demand &amp; Inventory</span>
+            </a>
+            <a href="{{ url_for('route_optimization') }}"
+   class="sidebar-link">
+    <i class="bi bi-signpost-split"></i>
+    <span>Route Optimization</span>
+</a>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content">
+
+              <!-- PAGE HEADING -->
+        <div class="mb-4">
+
+            <h3 class="page-title">
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                AI Delivery Intelligence
+            </h3>
+
+            <p class="page-subtitle mb-0">
+                Delivery predictions, historical records and model insights.
+            </p>
+
+        </div>
+
+        <!-- HISTORICAL DATA NOTICE -->
+        <div class="delivery-data-notice">
+
+            <i class="bi bi-info-circle-fill me-2"></i>
+
+            <strong>Historical data notice:</strong>
+
+            The delivery prediction model uses historical DataCo supply chain
+            records covering January 2015 to January 2018 for model training
+            and evaluation. Predictions are estimates based on the available
+            input details and should not be treated as guaranteed delivery times.
+
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-4">
+                <div class="delivery-summary-card">
+
+                    <div class="delivery-summary-top">
+                        <h6 class="delivery-summary-label">
+                            Total Predictions
+                        </h6>
+
+                        <span class="delivery-summary-icon">
+                            <i class="bi bi-activity"></i>
+                        </span>
+                    </div>
+
+                    <h3 class="delivery-summary-value">
+                        {{ total_predictions }}
+                    </h3>
+
+                    <span class="delivery-summary-note">
+                        Predictions made by you
+                    </span>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="delivery-summary-card">
+
+                    <div class="delivery-summary-top">
+                        <h6 class="delivery-summary-label">
+                            Average Predicted Delivery
+                        </h6>
+
+                        <span class="delivery-summary-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </span>
+                    </div>
+
+                    <h3 class="delivery-summary-value">
+                        {{ average_predicted_days }} Days
+                    </h3>
+
+                    <span class="delivery-summary-note">
+                        Average of your saved predictions
+                    </span>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <div class="delivery-summary-card">
+
+                    <div class="delivery-summary-top">
+                        <h6 class="delivery-summary-label">
+                            Selected AI Model
+                        </h6>
+
+                        <span class="delivery-summary-icon">
+                            <i class="bi bi-cpu"></i>
+                        </span>
+                    </div>
+
+                    <h3 class="delivery-summary-value"
+                        style="font-size: 21px;">
+                        Random Forest
+                    </h3>
+
+                    <span class="delivery-summary-note">
+                        Selected delivery prediction model
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DELIVERY TIME PREDICTION FORM -->
+         {% if session.get('role') == 'Administrator' %}
+        <div class="delivery-content-card prediction-form-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <h5 class="delivery-section-title">
+                        <i class="bi bi-truck me-2"></i>
+                        Delivery Time Prediction
+                    </h5>
+
+                    <p class="delivery-section-subtitle">
+                        Enter shipment details to estimate delivery time.
+                    </p>
+                </div>
+
+                <i class="bi bi-graph-up-arrow delivery-section-icon"></i>
+
+            </div>
+            <!-- PREDICTION RESULT -->
+            {% if predicted_days is not none %}
+
+            <div class="prediction-result">
+
+                <div class="prediction-result-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+
+                <div>
+                    <div class="prediction-result-label">
+                        Estimated Delivery Time
+                    </div>
+
+                    <h4 class="prediction-result-value">
+                        {{ predicted_days }} Days
+                    </h4>
+                </div>
+
+            </div>
+
+{% endif %}
+
+            <!-- ERROR MESSAGE -->
+            {% if error %}
+
+            <div class="alert alert-danger py-2 small">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+            <!-- FORM -->
+            <form method="POST" action="{{ url_for('ai_delivery_intelligence') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Scheduled Shipping Days</label>
+
+                        <input type="number"
+                               name="scheduled_days"
+                               class="form-control"
+                               min="0"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Shipping Mode</label>
+
+                        <select name="shipping_mode" class="form-select" required>
+                            <option value="">Select Shipping Mode</option>
+                            <option>Standard Class</option>
+                            <option>Second Class</option>
+                            <option>First Class</option>
+                            <option>Same Day</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Market</label>
+
+                        <select name="market" class="form-select" required>
+                            <option value="">Select Market</option>
+                            <option>Africa</option>
+                            <option>Europe</option>
+                            <option>LATAM</option>
+                            <option>Pacific Asia</option>
+                            <option>USCA</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Order Region</label>
+
+                        <select name="region" class="form-select" required>
+                            <option value="">Select Region</option>
+                            <option>Central America</option>
+                            <option>Western Europe</option>
+                            <option>Eastern Asia</option>
+                            <option>South America</option>
+                            <option>Western Asia</option>
+                            <option>Southern Europe</option>
+                            <option>Eastern Europe</option>
+                            <option>Northern Europe</option>
+                            <option>Southeast Asia</option>
+                            <option>South Asia</option>
+                            <option>Eastern Africa</option>
+                            <option>Western Africa</option>
+                            <option>Southern Africa</option>
+                            <option>Oceania</option>
+                            <option>Caribbean</option>
+                            <option>West of USA</option>
+                            <option>East of USA</option>
+                            <option>Central Africa</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Product Category</label>
+
+                        <input type="text"
+                               name="category"
+                               class="form-control"
+                               placeholder="Enter category name"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Customer Segment</label>
+
+                        <select name="segment" class="form-select" required>
+                            <option value="">Select Segment</option>
+                            <option>Consumer</option>
+                            <option>Corporate</option>
+                            <option>Home Office</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Order Quantity</label>
+
+                        <input type="number"
+                               name="quantity"
+                               class="form-control"
+                               min="1"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Product Price</label>
+
+                        <input type="number"
+                               name="price"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Order Month</label>
+
+                        <select name="month" class="form-select" required>
+                            <option value="">Select Month</option>
+
+                            {% for month in range(1, 13) %}
+                            <option value="{{ month }}">{{ month }}</option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Order Day</label>
+
+                        <select name="day" class="form-select" required>
+                            <option value="">Select Day</option>
+                            <option value="0">Monday</option>
+                            <option value="1">Tuesday</option>
+                            <option value="2">Wednesday</option>
+                            <option value="3">Thursday</option>
+                            <option value="4">Friday</option>
+                            <option value="5">Saturday</option>
+                            <option value="6">Sunday</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="prediction-submit-btn">
+                        <i class="bi bi-cpu me-2"></i>
+                        Predict Delivery Time
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+        {% endif %}
+
+        <!-- RECENT PREDICTION HISTORY -->
+        <div class="delivery-content-card  mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                <div>
+                    <h5 class="delivery-section-title mb-1">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Recent Delivery Predictions
+                    </h5>
+
+                    <p class="delivery-section-subtitle">
+                        Your latest saved delivery predictions
+                    </p>
+                </div>
+
+                <a href="{{ url_for('prediction_history') }}"
+                   class="history-btn">
+                    View All History
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+            {% if recent_history %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle delivery-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Shipping Mode</th>
+                            <th>Market</th>
+                            <th>Category</th>
+                            <th>Scheduled Days</th>
+                            <th>Predicted Days</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in recent_history %}
+
+                        <tr>
+                            <td>{{ record.prediction_id }}</td>
+                            <td>{{ record.shipping_mode }}</td>
+                            <td>{{ record.market }}</td>
+                            <td>{{ record.category_name }}</td>
+                            <td>{{ record.scheduled_days }}</td>
+
+                            <td>
+                                <span class="predicted-value">
+                                    {{ record.predicted_days }}
+                                </span>
+                            </td>
+
+                            <td>{{ record.created_at }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="delivery-empty-state">
+                <i class="bi bi-inbox d-block mb-2"></i>
+                No delivery predictions have been recorded yet.
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- AI MODEL PERFORMANCE -->
+        <div class="delivery-content-card  mb-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+                    <h5 class="delivery-section-title">
+                        <i class="bi bi-bar-chart-line me-2"></i>
+                        AI Model Performance
+                    </h5>
+
+                    <p class="delivery-section-subtitle">
+                        Comparison of delivery-time prediction models.
+                    </p>
+                </div>
+
+                <i class="bi bi-graph-up-arrow delivery-section-icon"></i>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle text-center delivery-table">
+
+                    <thead>
+                        <tr>
+                            <th>Performance Metric</th>
+                            <th>Random Forest</th>
+                            <th>Extra Trees</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr class="selected-model-row">
+                            <td class="text-start">
+                                Mean Absolute Error (MAE)
+                            </td>
+                            <td class="fw-bold">
+                                1.086 days
+                                <span class="selected-model-label ms-1">Selected</span>
+                            </td>
+                            <td>1.138 days</td>
+                        </tr>
+
+                        <tr>
+                            <td class="text-start">
+                                Root Mean Squared Error (RMSE)
+                            </td>
+                            <td class="fw-bold">1.420 days</td>
+                            <td>1.518 days</td>
+                        </tr>
+
+                        <tr>
+                            <td class="text-start">R² Score</td>
+                            <td class="fw-bold">0.247</td>
+                            <td>0.140</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="model-result-note mt-3">
+                <strong>
+                    <i class="bi bi-check-circle me-1"></i>
+                    Selected Model: Random Forest
+                </strong>
+
+                <p class="mb-0 mt-1">
+                    Random Forest has lower MAE and RMSE and a higher R² score
+                    than Extra Trees in this evaluation.
+                </p>
+            </div>
+
+            <p class="model-limitation-note mt-3 mb-0">
+                Note: The R² score indicates limited explanatory power.
+                Predicted delivery times should be treated as estimates,
+                not guaranteed delivery dates.
+            </p>
+
+        </div>
+
+        <!-- ABOUT DELIVERY INTELLIGENCE -->
+        <div class="delivery-info-card">
+
+            <h5 class="delivery-section-title mb-2">
+                <i class="bi bi-info-circle me-2"></i>
+                About Delivery Intelligence
+            </h5>
+
+            <p class="delivery-info-text">
+                OptiChain uses a trained Random Forest machine learning model
+                to estimate delivery duration from order and shipment details.
+                The results are model-based estimates and may differ from
+                actual delivery times. The current system does not use
+                live GPS or traffic information.
+            </p>
+
+        </div>
+
+    </main>
+</div>
+
+<footer class="app-footer">
+    <h6>OptiChain</h6>
+
+    <p>
+        Enterprise Supply Chain Management System with
+        AI-Powered Logistics Optimization
+    </p>
+
+    <small>MBA AIML Project</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

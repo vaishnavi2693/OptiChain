@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Historical Records | OptiChain</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        /* Historical Records Page */
+
+        .historical-page {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 30px;
+            background: #F4F8F6;
+        }
+
+        .historical-page .page-title {
+            color: #064E3B;
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .historical-page .page-subtitle {
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        /* Summary Cards */
+
+        .historical-page .stat-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid #D6B56D;
+            border-radius: 12px;
+            padding: 19px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(6, 78, 59, 0.05);
+        }
+
+        .historical-page .stat-card h6 {
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .historical-page .stat-card h3 {
+            color: #064E3B;
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        /* Content Cards */
+
+        .historical-page .content-card,
+        .historical-page .records-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 13px;
+            padding: 21px;
+            box-shadow: 0 4px 15px rgba(6, 78, 59, 0.05);
+        }
+
+        .historical-page .section-title {
+            color: #064E3B;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .historical-page .section-icon {
+            color: #0D9488;
+        }
+
+        /* Forms */
+
+        .historical-page .form-label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .historical-page .form-control,
+        .historical-page .form-select {
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 13px;
+        }
+
+        .historical-page .form-control:focus,
+        .historical-page .form-select:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .historical-page .btn-primary-custom {
+            background: #064E3B;
+            color: #FFFFFF;
+            border: none;
+            padding: 9px 19px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .historical-page .btn-primary-custom:hover {
+            background: #0D9488;
+            color: #FFFFFF;
+        }
+
+        .historical-page .btn-reset {
+            border: 1px solid #CBD5E1;
+            color: #475569;
+            background: #FFFFFF;
+            padding: 9px 17px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .historical-page .btn-reset:hover {
+            background: #F1F5F9;
+            color: #064E3B;
+        }
+
+        /* Export Section */
+
+        .historical-page .bulk-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-left: 5px solid #D6B56D;
+            border-radius: 13px;
+            padding: 20px 23px;
+            box-shadow: 0 4px 15px rgba(6, 78, 59, 0.05);
+        }
+
+        .historical-page .bulk-description {
+            color: #64748B;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .historical-page .btn-download,
+        .historical-page .btn-export {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .historical-page .btn-download {
+            background: #EAF5EF;
+            color: #064E3B;
+            border: 1px solid #C5E2D2;
+        }
+
+        .historical-page .btn-download:hover {
+            background: #D9EDE2;
+            color: #064E3B;
+        }
+
+        .historical-page .btn-export {
+            background: #FFF9E9;
+            color: #85691F;
+            border: 1px solid #E8D9A9;
+        }
+
+        .historical-page .btn-export:hover {
+            background: #F8EFCF;
+            color: #705719;
+        }
+
+        /* Historical Records Table */
+
+        .historical-page .table-responsive {
+            border-radius: 9px;
+        }
+
+        .historical-page .table {
+            margin-bottom: 0;
+        }
+
+        .historical-page .table thead th {
+            background: #064E3B;
+            color: #FFFFFF;
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 12px 10px;
+            border-color: #176B52;
+        }
+
+        .historical-page .table td {
+            font-size: 12px;
+            vertical-align: middle;
+            white-space: nowrap;
+            padding: 10px;
+            color: #374151;
+        }
+
+        .historical-page .table tbody tr:hover {
+            background: #F0FDF4;
+        }
+
+        .historical-page .btn-view {
+            background: #EAF5EF;
+            color: #064E3B;
+            border: 1px solid #C5E2D2;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 10px;
+            text-decoration: none;
+        }
+
+        .historical-page .btn-view:hover {
+            background: #D9EDE2;
+            color: #064E3B;
+        }
+
+        /* Pagination */
+
+        .historical-page .pagination {
+            margin-bottom: 0;
+        }
+
+        .historical-page .pagination .page-link {
+            color: #064E3B;
+            font-size: 13px;
+        }
+
+        .historical-page .pagination .active .page-link {
+            background: #064E3B;
+            border-color: #064E3B;
+            color: #FFFFFF;
+        }
+
+        @media (max-width: 576px) {
+            .historical-page {
+                padding: 18px 12px;
+            }
+
+            .historical-page .content-card,
+            .historical-page .records-card,
+            .historical-page .bulk-card {
+                padding: 16px;
+            }
+
+            .historical-page .page-title {
+                font-size: 22px;
+            }
+
+            .historical-page .btn-download,
+            .historical-page .btn-export {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Header -->
+
+    <header class="app-header">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="brand brand-link"
+           aria-label="OptiChain dashboard">
+
+            <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+                 alt="OptiChain"
+                 class="brand-logo">
+
+        </a>
+
+        <div class="header-user">
+            <span>{{ session.get('username') }} ({{ session.get('role') }})</span>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                Logout
+            </a>
+        </div>
+
+    </header>
+
+    <!-- Dashboard Layout -->
+
+    <div class="dashboard-layout">
+
+       
+        <!-- Main Content -->
+
+        <main class="historical-page">
+
+            <!-- Page Heading -->
+
+            <div class="mb-4">
+
+                <h3 class="page-title">
+                    <i class="bi bi-database-fill me-2"></i>
+                    Historical Records Management
+                </h3>
+
+                <p class="page-subtitle mb-0">
+                    Explore and analyse imported DataCo historical supply chain records.
+                </p>
+
+            </div>
+
+            <!-- Historical Dataset Summary -->
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-xl col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Total Historical Records</h6>
+                        <h3>{{ summary.total_historical_records }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Unique Orders</h6>
+                        <h3>{{ summary.unique_orders }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Average Actual Shipping Days</h6>
+                        <h3>{{ summary.average_shipping_days }} Days</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Shipping Modes</h6>
+                        <h3>{{ summary.total_shipping_modes }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <h6>Product Categories</h6>
+                        <h3>{{ summary.total_categories }}</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Search and Filters -->
+
+            <div class="content-card mb-4">
+
+                <h5 class="section-title mb-3">
+                    <i class="bi bi-funnel me-2 section-icon"></i>
+                    Search &amp; Filter Historical Records
+                </h5>
+
+                <form method="GET"
+                      action="{{ url_for('historical_records') }}">
+
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Search Records</label>
+                            <input type="text"
+                                   name="search"
+                                   class="form-control"
+                                   placeholder="Search Order ID, region..."
+                                   value="{{ search_term }}">
+                        </div>
+
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Shipping Mode</label>
+                            <select name="shipping_mode" class="form-select">
+                                <option value="">All Shipping Modes</option>
+                                {% for item in shipping_modes %}
+                                <option value="{{ item.shipping_mode }}"
+                                    {% if selected_shipping_mode == item.shipping_mode %}selected{% endif %}>
+                                    {{ item.shipping_mode }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Market</label>
+                            <select name="market" class="form-select">
+                                <option value="">All Markets</option>
+                                {% for item in markets %}
+                                <option value="{{ item.market }}"
+                                    {% if selected_market == item.market %}selected{% endif %}>
+                                    {{ item.market }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Product Category</label>
+                            <select name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for item in categories %}
+                                <option value="{{ item.category_name }}"
+                                    {% if selected_category == item.category_name %}selected{% endif %}>
+                                    {{ item.category_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Customer Segment</label>
+                            <select name="customer_segment" class="form-select">
+                                <option value="">All Customer Segments</option>
+                                {% for item in customer_segments %}
+                                <option value="{{ item.customer_segment }}"
+                                    {% if selected_customer_segment == item.customer_segment %}selected{% endif %}>
+                                    {{ item.customer_segment }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6">
+                            <label class="form-label">Order Month</label>
+                            <select name="order_month" class="form-select">
+                                <option value="">All Months</option>
+                                {% for item in months %}
+                                <option value="{{ item.order_month }}"
+                                    {% if selected_order_month == item.order_month|string %}selected{% endif %}>
+                                    {{ item.order_month }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-12 d-flex gap-2">
+
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="bi bi-search me-1"></i>
+                                Apply Filters
+                            </button>
+
+                            <a href="{{ url_for('historical_records') }}"
+                               class="btn-reset">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Reset
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- Bulk Export -->
+
+            <div class="bulk-card mb-4">
+
+                <h5 class="section-title mb-2">
+                    <i class="bi bi-file-earmark-spreadsheet me-2 section-icon"></i>
+                    Export Historical Records
+                </h5>
+
+                <p class="bulk-description">
+                    Download historical records in CSV or Excel format.
+                    Active search and filters will be applied to the exported data.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a href="{{ url_for('export_historical_records',
+                        file_format='csv',
+                        search=search_term,
+                        shipping_mode=selected_shipping_mode,
+                        market=selected_market,
+                        category=selected_category,
+                        customer_segment=selected_customer_segment,
+                        order_month=selected_order_month) }}"
+                       class="btn-download">
+
+                        <i class="bi bi-filetype-csv"></i>
+                        Export to CSV
+
+                    </a>
+
+                    <a href="{{ url_for('export_historical_records',
+                        file_format='excel',
+                        search=search_term,
+                        shipping_mode=selected_shipping_mode,
+                        market=selected_market,
+                        category=selected_category,
+                        customer_segment=selected_customer_segment,
+                        order_month=selected_order_month) }}"
+                       class="btn-export">
+
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Export to Excel
+
+                    </a>
+
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Export includes all matching records, not only the records displayed on the current page.
+                </p>
+
+            </div>
+
+            <!-- Historical Records Table -->
+
+            <div class="records-card">
+
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+                    <h5 class="section-title mb-0">
+                        <i class="bi bi-table me-2 section-icon"></i>
+                        Historical Dataset Records
+                    </h5>
+
+                    <span class="text-muted small">
+                        Showing {{ records|length }} of {{ total_records }} matching records
+                    </span>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Order ID</th>
+                                <th>Shipping Mode</th>
+                                <th>Scheduled Days</th>
+                                <th>Market</th>
+                                <th>Region</th>
+                                <th>Category</th>
+                                <th>Customer Segment</th>
+                                <th>Quantity</th>
+                                <th>Product Price</th>
+                                <th>Order Month</th>
+                                <th>Order Day</th>
+                                <th>Actual Shipping Days</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in records %}
+
+                            <tr>
+                                <td>{{ record.record_id }}</td>
+                                <td>{{ record.order_id }}</td>
+                                <td>{{ record.shipping_mode }}</td>
+                                <td>{{ record.scheduled_days }}</td>
+                                <td>{{ record.market }}</td>
+                                <td>{{ record.order_region }}</td>
+                                <td>{{ record.category_name }}</td>
+                                <td>{{ record.customer_segment }}</td>
+                                <td>{{ record.order_item_quantity }}</td>
+                                <td>{{ record.product_price }}</td>
+                                <td>{{ record.order_month }}</td>
+                                <td>{{ record.order_day }}</td>
+                                <td>{{ record.actual_shipping_days }}</td>
+
+                                <td>
+                                    <a href="{{ url_for('view_historical_record', record_id=record.record_id) }}"
+                                       class="btn-view">
+                                        <i class="bi bi-eye me-1"></i>
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="14"
+                                    class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No historical records found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Pagination -->
+
+                {% if total_pages > 1 %}
+
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center flex-wrap">
+
+                        {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{{ url_for('historical_records',
+                                   page=page-1,
+                                   search=search_term,
+                                   shipping_mode=selected_shipping_mode,
+                                   market=selected_market,
+                                   category=selected_category,
+                                   customer_segment=selected_customer_segment,
+                                   order_month=selected_order_month) }}">
+                                Previous
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for p in page_numbers %}
+                        <li class="page-item {% if p == page %}active{% endif %}">
+                            <a class="page-link"
+                               href="{{ url_for('historical_records',
+                                   page=p,
+                                   search=search_term,
+                                   shipping_mode=selected_shipping_mode,
+                                   market=selected_market,
+                                   category=selected_category,
+                                   customer_segment=selected_customer_segment,
+                                   order_month=selected_order_month) }}">
+                                {{ p }}
+                            </a>
+                        </li>
+                        {% endfor %}
+
+                        {% if page < total_pages %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{{ url_for('historical_records',
+                                   page=page+1,
+                                   search=search_term,
+                                   shipping_mode=selected_shipping_mode,
+                                   market=selected_market,
+                                   category=selected_category,
+                                   customer_segment=selected_customer_segment,
+                                   order_month=selected_order_month) }}">
+                                Next
+                            </a>
+                        </li>
+                        {% endif %}
+
+                    </ul>
+                </nav>
+
+                {% endif %}
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Footer -->
+
+    <footer class="app-footer">
+        <h6>OptiChain</h6>
+        <p>
+            Enterprise Supply Chain Management System with
+            AI-Powered Logistics Optimization
+        </p>
+        <small>MBA AIML Project</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

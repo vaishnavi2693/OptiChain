@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procurement Management | OptiChain</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Shared OptiChain layout styles -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --proc-emerald: #064E3B;
+            --proc-green: #10B981;
+            --proc-teal: #0D9488;
+            --proc-gold: #D6B56D;
+            --proc-bg: #F4F8F6;
+            --proc-text: #1F2937;
+            --proc-muted: #64748B;
+            --proc-border: #E2E8F0;
+        }
+
+        /* Procurement page content */
+        .procurement-page {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 30px;
+            background: var(--proc-bg);
+        }
+
+        .page-title {
+            color: var(--proc-emerald);
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: var(--proc-muted);
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        /* Flash messages */
+        .flash-message {
+            font-size: 13px;
+            border-radius: 9px;
+        }
+
+        /* Content cards */
+        .content-card {
+            background: #FFFFFF;
+            border: 1px solid var(--proc-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(6, 78, 59, 0.05);
+        }
+
+        .section-title {
+            color: var(--proc-emerald);
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .section-icon {
+            color: var(--proc-teal);
+        }
+
+        /* Form fields */
+        .procurement-page .form-label {
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .procurement-page .form-control,
+        .procurement-page .form-select {
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            padding: 9px 11px;
+            font-size: 13px;
+        }
+
+        .procurement-page .form-control:focus,
+        .procurement-page .form-select:focus {
+            border-color: var(--proc-green);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        /* Create purchase order button */
+        .btn-add {
+            background: var(--proc-emerald);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-add:hover {
+            background: var(--proc-teal);
+            color: #FFFFFF;
+        }
+
+        /* Bulk import and export */
+        .bulk-card {
+            background: #FFFFFF;
+            border: 1px solid var(--proc-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(6, 78, 59, 0.05);
+        }
+
+        .bulk-description {
+            color: var(--proc-muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .btn-download,
+        .btn-export,
+        .btn-import {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-download {
+            background: var(--proc-emerald);
+            color: #FFFFFF;
+        }
+
+        .btn-download:hover {
+            background: var(--proc-teal);
+            color: #FFFFFF;
+        }
+
+        .btn-export {
+            background: var(--proc-gold);
+            color: #263238;
+        }
+
+        .btn-export:hover {
+            background: #C4A354;
+            color: #263238;
+        }
+
+        .upload-area {
+            background: #F8FAF9;
+            border: 1px dashed #A7C7B9;
+            border-radius: 9px;
+            padding: 15px;
+        }
+
+        .upload-area small {
+            display: block;
+            color: var(--proc-muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .btn-import {
+            background: var(--proc-teal);
+            color: #FFFFFF;
+        }
+
+        .btn-import:hover {
+            background: var(--proc-emerald);
+            color: #FFFFFF;
+        }
+
+        .bulk-note {
+            color: var(--proc-muted);
+            font-size: 11px;
+            margin-top: 12px;
+            margin-bottom: 0;
+        }
+
+        /* Purchase order records toggle */
+        .procurement-page .records-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--proc-emerald);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 15px;
+    background: #F0FDF4;
+    border: 1px solid var(--proc-gold);
+    border-radius: 9px;
+    transition: 0.2s;
+}
+.procurement-page .records-card {
+    background: #FFFFFF;
+    border: 1px solid var(--proc-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(6, 78, 59, 0.05);
+}
+
+.procurement-table thead th {
+    padding: 8px 10px;
+}
+
+.procurement-table tbody td {
+    padding: 8px 10px;
+}
+        .records-toggle:hover {
+            background: #F0FDF4;
+            border-color: var(--proc-green);
+        }
+
+        .records-toggle::-webkit-details-marker {
+            display: none;
+        }
+
+        .records-toggle::after {
+            content: "+";
+            color: var(--proc-gold);
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        details[open] .records-toggle {
+            display: none;
+        }
+
+        .hide-records-btn {
+            background: var(--proc-emerald);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .hide-records-btn:hover {
+            background: var(--proc-teal);
+        }
+
+        /* Procurement table */
+        .procurement-table {
+            margin-bottom: 0;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .procurement-table thead th {
+            background: var(--proc-emerald);
+            color: #FFFFFF;
+            border-color: #176B52;
+            padding: 11px 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .procurement-table tbody td {
+            color: #374151;
+            padding: 10px;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+
+        .procurement-table tbody tr:hover td {
+            background: #F0FDF4;
+        }
+
+        .status-badge {
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: var(--proc-gold);
+            color: #263238;
+            border: none;
+            font-size: 11px;
+        }
+
+        .btn-edit:hover {
+            background: #C4A354;
+            color: #263238;
+        }
+
+        .btn-delete {
+            background: #DC3545;
+            color: #FFFFFF;
+            border: none;
+            font-size: 11px;
+        }
+
+        .btn-delete:hover {
+            background: #BB2D3B;
+            color: #FFFFFF;
+        }
+
+        @media (max-width: 900px) {
+            .procurement-page {
+                height: auto;
+                min-height: 0;
+                overflow: visible;
+                padding: 20px 16px;
+            }
+        }
+/* Reduce outer Inventory Records card size */
+
+
+        @media (max-width: 576px) {
+            .procurement-page {
+                padding: 17px 12px;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .content-card,
+            .bulk-card {
+                padding: 16px;
+            }
+
+            .btn-download,
+            .btn-export {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Shared Dashboard Header -->
+    <header class="app-header">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="brand brand-link"
+           aria-label="OptiChain dashboard">
+
+            <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+                 alt="OptiChain"
+                 class="brand-logo">
+
+        </a>
+
+        <div class="header-user">
+            <span>
+                {{ session.get('username') }} ({{ session.get('role') }})
+            </span>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                Logout
+            </a>
+        </div>
+
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+
+        <!-- Shared Sidebar -->
+        <aside class="dashboard-sidebar">
+
+            <nav class="sidebar-nav">
+
+                <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+
+                <a href="{{ url_for('suppliers') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Supplier Management</span>
+                </a>
+
+                <a href="{{ url_for('procurement') }}"
+                   class="sidebar-link active">
+                    <i class="bi bi-cart-check-fill"></i>
+                    <span>Procurement Management</span>
+                </a>
+
+                <a href="{{ url_for('inventory') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Inventory Management</span>
+                </a>
+
+                <a href="{{ url_for('shipments') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-truck"></i>
+                    <span>Shipment Tracking</span>
+                </a>
+
+                <a href="{{ url_for('historical_records') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-database-fill"></i>
+                    <span>Historical Records</span>
+                </a>
+
+                <div class="sidebar-divider"></div>
+
+                <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+
+                <a href="{{ url_for('ai_delivery_intelligence') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-robot"></i>
+                    <span>AI Delivery Intelligence</span>
+                </a>
+
+                <a href="{{ url_for('ai_demand_inventory') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-boxes"></i>
+                    <span>AI Demand &amp; Inventory</span>
+                </a>
+
+                <a href="{{ url_for('route_optimization') }}"
+                   class="sidebar-link">
+                    <i class="bi bi-signpost-split"></i>
+                    <span>Route Optimization</span>
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <!-- Procurement Page Content -->
+        <main class="procurement-page">
+
+            <div class="mb-4">
+
+                <h2 class="page-title">
+                    <i class="bi bi-cart-check me-2"></i>
+                    Procurement Management
+                </h2>
+
+                <p class="page-subtitle">
+                    Create and manage purchase orders.
+                </p>
+
+            </div>
+
+<!-- Purchase Order Records -->
+            <div class="content-card records-card">
+
+                <details>
+
+                    <summary class="records-toggle">
+                        <span>
+                            <i class="bi bi-table me-2"></i>
+                            View Purchase Order Records
+                        </span>
+                    </summary>
+
+                    <div class="mt-2">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                            <h4 class="section-title mb-0">
+                                <i class="bi bi-clipboard-data me-2 section-icon"></i>
+                                Purchase Order Records
+                            </h4>
+
+                            <button type="button"
+                                    class="hide-records-btn"
+                                    onclick="this.closest('details').open = false;">
+
+                                <i class="bi bi-eye-slash me-1"></i>
+                                Hide Purchase Order Records
+
+                            </button>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-bordered table-hover procurement-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>PO Number</th>
+                                        <th>Supplier</th>
+                                        <th>Order Date</th>
+                                        <th>Expected Delivery</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for order in orders %}
+
+                                        <tr>
+                                            <td>{{ order.procurement_id }}</td>
+
+                                            <td class="fw-semibold">
+                                                {{ order.purchase_order_number }}
+                                            </td>
+
+                                            <td>{{ order.supplier_name }}</td>
+
+                                            <td>{{ order.order_date }}</td>
+
+                                            <td>{{ order.expected_delivery_date or '-' }}</td>
+
+                                            <td>{{ order.total_amount or '-' }}</td>
+
+                                            <td>
+                                                {% if order.order_status == 'Received' %}
+                                                    <span class="badge bg-success status-badge">
+                                                        {{ order.order_status }}
+                                                    </span>
+
+                                                {% elif order.order_status == 'Cancelled' %}
+                                                    <span class="badge bg-danger status-badge">
+                                                        {{ order.order_status }}
+                                                    </span>
+
+                                                {% elif order.order_status == 'Approved' %}
+                                                    <span class="badge bg-primary status-badge">
+                                                        {{ order.order_status }}
+                                                    </span>
+
+                                                {% elif order.order_status == 'Ordered' %}
+                                                    <span class="badge bg-info text-dark status-badge">
+                                                        {{ order.order_status }}
+                                                    </span>
+
+                                                {% else %}
+                                                    <span class="badge bg-warning text-dark status-badge">
+                                                        {{ order.order_status }}
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+    {% if session.get('role') in ['Administrator', 'Procurement Manager'] %}
+
+        <div class="d-flex gap-1">
+
+            <a href="{{ url_for('edit_procurement', procurement_id=order.procurement_id) }}"
+               class="btn btn-edit btn-sm">
+
+                <i class="bi bi-pencil-square"></i>
+                Edit
+
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for('delete_procurement', procurement_id=order.procurement_id) }}"
+                  onsubmit="return confirm('Are you sure you want to delete this purchase order?');">
+
+                <button type="submit" class="btn btn-delete btn-sm">
+                    <i class="bi bi-trash"></i>
+                    Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <span class="text-muted">View Only</span>
+
+    {% endif %}
+</td>
+                                        </tr>
+
+                                    {% else %}
+
+                                        <tr>
+                                            <td colspan="8"
+                                                class="text-center text-muted py-4">
+
+                                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                                No purchase orders found.
+
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </details>
+
+            </div>
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show flash-message"
+                             role="alert">
+
+                            {{ message }}
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close">
+                            </button>
+
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Bulk Import and Export -->
+            <div class="bulk-card">
+
+                <h4 class="section-title">
+                    <i class="bi bi-file-earmark-spreadsheet me-2 section-icon"></i>
+                    Bulk Import &amp; Export
+                </h4>
+
+                <p class="bulk-description">
+                    Download the procurement template, import multiple purchase
+                    orders, or export existing procurement records to Excel.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+
+                    <a href="{{ url_for('procurement_template') }}"
+                       class="btn-download">
+
+                        <i class="bi bi-download"></i>
+                        Download Excel Template
+
+                    </a>
+
+                    <a href="{{ url_for('export_procurement') }}"
+                       class="btn-export">
+
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Export Procurement Records
+
+                    </a>
+
+                </div>
+
+                {% if session.get('role') in ['Administrator', 'Procurement Manager'] %}
+
+                    <hr>
+
+                    <form method="POST"
+                          action="{{ url_for('import_procurement') }}"
+                          enctype="multipart/form-data">
+
+                        <label for="procurement_file" class="form-label">
+                            Select Excel or CSV File
+                        </label>
+
+                        <div class="upload-area">
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-8">
+
+                                    <input type="file"
+                                           class="form-control"
+                                           id="procurement_file"
+                                           name="procurement_file"
+                                           accept=".xlsx,.csv"
+                                           required>
+
+                                    <small>
+                                        Supported formats: .xlsx and .csv
+                                    </small>
+
+                                </div>
+
+                                <div class="col-md-4">
+
+                                    <button type="submit"
+                                            class="btn-import">
+
+                                        <i class="bi bi-upload"></i>
+                                        Import Procurement Records
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    <p class="bulk-note">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Use the downloaded template to keep the required column names.
+                    </p>
+
+                {% else %}
+
+                    <div class="alert alert-info flash-message mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Your role has download access only. Procurement imports
+                        are available to Administrators and Procurement Managers.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            
+
+            <!-- Create New Purchase Order -->
+            <div class="content-card">
+{% if session.get('role') in ['Administrator', 'Procurement Manager'] %}
+                <h4 class="section-title">
+                    <i class="bi bi-plus-circle me-2 section-icon"></i>
+                    Create New Purchase Order
+                </h4>
+
+                <form method="POST" action="{{ url_for('procurement') }}">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Purchase Order Number
+                            </label>
+
+                            <input type="text"
+                                   name="purchase_order_number"
+                                   class="form-control"
+                                   placeholder="Enter purchase order number"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Select Supplier
+                            </label>
+
+                            <select name="supplier_id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Choose Supplier</option>
+
+                                {% for supplier in suppliers %}
+                                    <option value="{{ supplier.supplier_id }}">
+                                        {{ supplier.supplier_name }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Order Date</label>
+
+                            <input type="date"
+                                   name="order_date"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Expected Delivery Date
+                            </label>
+
+                            <input type="date"
+                                   name="expected_delivery_date"
+                                   class="form-control">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Total Amount</label>
+
+                            <input type="number"
+                                   name="total_amount"
+                                   class="form-control"
+                                   placeholder="Enter total amount"
+                                   step="0.01"
+                                   min="0">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Order Status</label>
+
+                            <select name="order_status" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Ordered">Ordered</option>
+                                <option value="Received">Received</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+
+                        <button type="submit" class="btn-add">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Create Purchase Order
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+            {% endif %}
+
+        </main>
+
+    </div>
+
+    <!-- Shared Dashboard Footer -->
+    <footer class="app-footer">
+        <h6>OptiChain</h6>
+        <p>
+            Enterprise Supply Chain Management System with
+            AI-Powered Logistics Optimization
+        </p>
+        <small>MBA AIML Project</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

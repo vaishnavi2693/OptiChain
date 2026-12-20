@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiChain | Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // OptiChain Global Chart Styling
+        Chart.defaults.font.family = "'Segoe UI', sans-serif";
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#475569';
+
+        Chart.defaults.plugins.legend.labels.color = '#064E3B';
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.plugins.legend.labels.padding = 16;
+
+        Chart.defaults.plugins.tooltip.backgroundColor = '#064E3B';
+        Chart.defaults.plugins.tooltip.titleColor = '#D6B56D';
+        Chart.defaults.plugins.tooltip.bodyColor = '#FFFFFF';
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.tooltip.cornerRadius = 8;
+
+        Chart.defaults.scale.grid.color = 'rgba(6, 78, 59, 0.08)';
+        Chart.defaults.scale.ticks.color = '#64748B';
+
+        Chart.defaults.elements.bar.borderRadius = 6;
+        Chart.defaults.elements.bar.borderSkipped = false;
+        Chart.defaults.elements.line.borderWidth = 3;
+        Chart.defaults.elements.line.tension = 0.3;
+        Chart.defaults.elements.point.radius = 4;
+        Chart.defaults.elements.point.hoverRadius = 7;
+    </script>
+    
+<style>
+    
+/* Compact sidebar spacing */
+.dashboard-page .sidebar-nav {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.dashboard-page .sidebar-heading {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+}
+
+.dashboard-page .sidebar-link {
+    padding: 7px 12px;
+    margin: 1px 10px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    gap: 10px;
+}
+
+.dashboard-page .sidebar-divider {
+    margin: 9px 15px;
+}
+/* Compact sidebar spacing for Administrator only */
+
+.admin-dashboard .dashboard-sidebar {
+    padding: 8px 10px !important;
+    overflow: hidden !important;
+}
+
+.admin-dashboard .sidebar-nav {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 3px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+.admin-dashboard .sidebar-heading {
+    font-size: 10px !important;
+    padding: 4px 8px !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+    flex-shrink: 0;
+}
+
+.admin-dashboard .sidebar-link {
+    min-height: 34px !important;
+    height: auto !important;
+    padding: 4px 10px !important;
+    margin: 0 8px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    gap: 10px !important;
+    flex-shrink: 0;
+}
+
+.admin-dashboard .sidebar-link i {
+    font-size: 15px !important;
+    min-width: 18px !important;
+}
+
+.admin-dashboard .sidebar-divider {
+    display: none !important;
+}
+
+</style>
+
+</head>
+
+<body class="dashboard-page {% if session.get('role') == 'Administrator' %}admin-dashboard{% endif %}">
+
+    <!-- Header -->
+    <header class="app-header">
+        <a href="{{ url_for('dashboard') }}" class="brand brand-link"
+           aria-label="OptiChain dashboard">
+            <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+     alt="OptiChain"
+     class="brand-logo">
+        </a>
+
+        <div class="header-user">
+            <span>{{ session['username'] }} ({{ session['role'] }})</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <nav class="sidebar-nav">
+                <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+
+                <a href="{{ url_for('suppliers') }}" class="sidebar-link">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Supplier Management</span>
+                </a>
+
+                <a href="{{ url_for('procurement') }}" class="sidebar-link">
+                    <i class="bi bi-cart-check-fill"></i>
+                    <span>Procurement Management</span>
+                </a>
+
+                <a href="{{ url_for('inventory') }}" class="sidebar-link">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Inventory Management</span>
+                </a>
+
+                <a href="{{ url_for('shipments') }}" class="sidebar-link">
+                    <i class="bi bi-truck"></i>
+                    <span>Shipment Tracking</span>
+                </a>
+                <a href="{{ url_for('historical_records') }}" class="sidebar-link">
+                  <i class="bi bi-database-fill"></i>
+                    <span>Historical Records</span>
+               </a>
+               {% if session.get('role') == 'Administrator' %}
+    <div class="sidebar-divider"></div>
+
+    <h6 class="sidebar-heading">ADMINISTRATION</h6>
+
+    <a href="{{ url_for('user_management') }}" class="sidebar-link">
+        <i class="bi bi-person-gear"></i>
+        <span>User Management</span>
+    </a>
+{% endif %}
+
+
+                <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+                  <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
+    <i class="bi bi-robot"></i>
+    <span>AI Delivery Intelligence</span>
+</a>
+
+                
+                <a href="{{ url_for('ai_demand_inventory') }}" class="sidebar-link">
+    <i class="bi bi-boxes"></i>
+    <span>AI Demand & Inventory</span>
+</a>
+<a href="{{ url_for('route_optimization') }}"
+   class="sidebar-link">
+    <i class="bi bi-signpost-split"></i>
+    <span>Route Optimization</span>
+</a>
+
+                
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+
+            <h4 class="section-heading mb-3">Supply Chain Overview</h4>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
+                <div class="col">
+                    <div class="stat-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6>Total Suppliers</h6>
+                            <span class="stat-icon">SUP</span>
+                        </div>
+                        <h3>{{ total_suppliers }}</h3>
+                        <small>Registered suppliers</small>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="stat-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6>Total Purchase Orders</h6>
+                            <span class="stat-icon">PO</span>
+                        </div>
+                        <h3>{{ total_orders }}</h3>
+                        <small>Recorded purchase orders</small>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="stat-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6>Total Products</h6>
+                            <span class="stat-icon">SKU</span>
+                        </div>
+                        <h3>{{ total_products }}</h3>
+                        <small>Products in inventory</small>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="stat-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6>Total Shipments</h6>
+                            <span class="stat-icon">SHP</span>
+                        </div>
+                        <h3>{{ total_shipments }}</h3>
+                        <small>Recorded shipments</small>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="stat-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6>Total AI Predictions</h6>
+                            <span class="stat-icon">AI</span>
+                        </div>
+                        <h3>{{ total_predictions }}</h3>
+                        <small>Predictions made by you</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical DataCo Summary -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 mb-3">
+                <h4 class="section-heading mb-0">Historical Supply Chain Insights</h4>
+                <span class="data-source-badge">
+                    <i class="bi bi-database"></i>
+                    DataCo Historical Dataset
+                </span>
+            </div>
+
+            <p class="text-muted small mb-3">
+                Based on DataCo historical records from January 2015 to January 2018
+            </p>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <h6>Historical Orders</h6>
+                        <h3>{{ historical_orders }}</h3>
+                        <small class="text-muted">Distinct orders in DataCo</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <h6>Shipping Modes</h6>
+                        <h3>{{ shipping_modes }}</h3>
+                        <small class="text-muted">Modes in the dataset</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <h6>Average Delivery Time</h6>
+                        <h3>{{ average_delivery_days }} Days</h3>
+                        <small class="text-muted">Actual delivery time</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+                    <div class="stat-card p-3">
+                        <h6>Product Categories</h6>
+                        <h3>{{ product_categories }}</h3>
+                        <small class="text-muted">Categories in the dataset</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Charts -->
+            <h4 class="section-heading mt-5 mb-3">Historical Supply Chain Analytics</h4>
+
+            <div class="row g-3 mt-2">
+                <!-- Product Demand -->
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 historical-chart-card h-100">
+                        <h5 class="section-heading mb-3">
+                            Top 10 Product Categories by Historical Demand
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="productDemandChart" role="img" aria-label="Bar chart showing the top 10 product categories by historical demand"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Demand -->
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 historical-chart-card h-100">
+                        <h5 class="section-heading mb-3">
+                            Monthly Historical Product Demand
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="monthlyDemandChart" role="img" aria-label="Line chart showing monthly historical product demand"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Time -->
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 historical-chart-card h-100">
+                        <h5 class="section-heading mb-3">
+                            Average Actual Delivery Time by Shipping Mode
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="deliveryChart" role="img" aria-label="Bar chart showing average actual delivery time by shipping mode"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Orders -->
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 historical-chart-card h-100">
+                        <h5 class="section-heading mb-3">
+                            Historical Order Volume by Market
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="marketOrderChart" role="img" aria-label="Bar chart showing historical order volume by market"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Region Orders -->
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 historical-chart-card h-100">
+                        <h5 class="section-heading mb-3">
+                            Top 10 Regions by Historical Order Volume
+                        </h5>
+                        <div class="chart-container">
+                            <canvas id="regionOrderChart" role="img" aria-label="Bar chart showing the top 10 regions by historical order volume"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Segment -->
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 historical-chart-card h-100">
+                        <h5 class="section-heading mb-3">
+                            Historical Order Quantity by Customer Segment
+                        </h5>
+                        <div class="chart-container chart-container-small">
+                            <canvas id="customerSegmentChart" role="img" aria-label="Doughnut chart showing historical order quantity by customer segment"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Supplier Analytics -->
+            <h4 class="section-heading mt-5 mb-3">Live Supplier Analytics</h4>
+
+            <p class="text-muted small mb-3">
+                Based on records in the OptiChain operational database
+            </p>
+
+            <div class="row g-3">
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 live-chart-card h-100">
+                        <h5 class="section-heading mb-3">Purchase Orders by Supplier</h5>
+                        <div class="chart-container">
+                            <canvas id="supplierOrderChart" role="img" aria-label="Bar chart showing purchase orders by supplier"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-6">
+                    <div class="stat-card p-4 live-chart-card h-100">
+                        <h5 class="section-heading mb-3">Procurement Value by Supplier</h5>
+                        <div class="chart-container">
+                            <canvas id="supplierValueChart" role="img" aria-label="Bar chart showing procurement value by supplier"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <h6>OptiChain</h6>
+        <p>
+            Enterprise Supply Chain Management System with
+            AI-Powered Logistics Optimization
+        </p>
+        <small>MBA AIML Project</small>
+    </footer>
+
+    <!-- Hidden chart data supplied by Flask -->
+    <div id="productDemandChartData"
+         data-demand='{{ product_demand_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="monthlyDemandChartData"
+         data-monthly='{{ monthly_demand_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="deliveryChartData"
+         data-delivery='{{ delivery_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="marketOrderChartData"
+         data-market='{{ market_order_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="regionOrderChartData"
+         data-region='{{ region_order_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="customerSegmentChartData"
+         data-segment='{{ customer_segment_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="supplierOrderChartData"
+         data-supplier='{{ supplier_order_data | tojson }}'
+         style="display: none;"></div>
+
+    <div id="supplierValueChartData"
+         data-value='{{ supplier_value_data | tojson }}'
+         style="display: none;"></div>
+
+    <script>
+        const historicalGoldPalette = [
+            '#D6A84B', '#E4C77B', '#B88932', '#F0DDAA',
+            '#C69A45', '#A77B2B', '#EBD49A', '#DDBB70',
+            '#96702D', '#F3E6C5'
+        ];
+
+        const emeraldPalette = [
+            '#064E3B', '#0D9488', '#10B981', '#34D399',
+            '#6EE7B7', '#D6A84B'
+        ];
+
+        // Historical product demand
+        const productDemandData = JSON.parse(
+            document.getElementById('productDemandChartData').dataset.demand
+        );
+
+        new Chart(document.getElementById('productDemandChart'), {
+            type: 'bar',
+            data: {
+                labels: productDemandData.map(item => item[0]),
+                datasets: [{
+                    label: 'Total Quantity Ordered',
+                    data: productDemandData.map(item => item[1]),
+                    backgroundColor: historicalGoldPalette,
+                    borderColor: '#A77B2B',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Monthly historical product demand
+        const monthlyDemandData = JSON.parse(
+            document.getElementById('monthlyDemandChartData').dataset.monthly
+        );
+
+        const monthNames = [
+            'January', 'February', 'March', 'April',
+            'May', 'June', 'July', 'August',
+            'September', 'October', 'November', 'December'
+        ];
+
+        new Chart(document.getElementById('monthlyDemandChart'), {
+            type: 'line',
+            data: {
+                labels: monthlyDemandData.map(item => monthNames[item[0] - 1]),
+                datasets: [{
+                    label: 'Total Quantity Ordered',
+                    data: monthlyDemandData.map(item => item[1]),
+                    borderColor: '#064E3B',
+                    backgroundColor: 'rgba(6, 78, 59, 0.10)',
+                    pointBackgroundColor: '#D6A84B',
+                    pointBorderColor: '#064E3B',
+                    pointBorderWidth: 1.5,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Average actual delivery time by shipping mode
+        const deliveryData = JSON.parse(
+            document.getElementById('deliveryChartData').dataset.delivery
+        );
+
+        new Chart(document.getElementById('deliveryChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(deliveryData),
+                datasets: [{
+                    label: 'Average Delivery Days',
+                    data: Object.values(deliveryData),
+                    backgroundColor: '#D6A84B',
+                    borderColor: '#A77B2B',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Average Delivery Days'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Historical order volume by market
+        const marketOrderData = JSON.parse(
+            document.getElementById('marketOrderChartData').dataset.market
+        );
+
+        new Chart(document.getElementById('marketOrderChart'), {
+            type: 'bar',
+            data: {
+                labels: marketOrderData.map(item => item[0]),
+                datasets: [{
+                    label: 'Historical Orders',
+                    data: marketOrderData.map(item => item[1]),
+                    backgroundColor: historicalGoldPalette,
+                    borderColor: '#A77B2B',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Top 10 regions by historical order volume
+        const regionOrderData = JSON.parse(
+            document.getElementById('regionOrderChartData').dataset.region
+        );
+
+        new Chart(document.getElementById('regionOrderChart'), {
+            type: 'bar',
+            data: {
+                labels: regionOrderData.map(item => item[0]),
+                datasets: [{
+                    label: 'Historical Orders',
+                    data: regionOrderData.map(item => item[1]),
+                    backgroundColor: historicalGoldPalette,
+                    borderColor: '#A77B2B',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Historical order quantity by customer segment
+        const customerSegmentData = JSON.parse(
+            document.getElementById('customerSegmentChartData').dataset.segment
+        );
+
+        new Chart(document.getElementById('customerSegmentChart'), {
+            type: 'doughnut',
+            data: {
+                labels: customerSegmentData.map(item => item[0]),
+                datasets: [{
+                    label: 'Total Quantity Ordered',
+                    data: customerSegmentData.map(item => item[1]),
+                    backgroundColor: ['#064E3B', '#D6A84B', '#0D9488'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Live purchase orders by supplier
+        const supplierOrderData = JSON.parse(
+            document.getElementById('supplierOrderChartData').dataset.supplier
+        );
+
+        new Chart(document.getElementById('supplierOrderChart'), {
+            type: 'bar',
+            data: {
+                labels: supplierOrderData.map(item => item[0]),
+                datasets: [{
+                    label: 'Purchase Orders',
+                    data: supplierOrderData.map(item => item[1]),
+                    backgroundColor: '#10B981',
+                    borderColor: '#064E3B',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Live procurement value by supplier
+        const supplierValueData = JSON.parse(
+            document.getElementById('supplierValueChartData').dataset.value
+        );
+
+        new Chart(document.getElementById('supplierValueChart'), {
+            type: 'bar',
+            data: {
+                labels: supplierValueData.map(item => item[0]),
+                datasets: [{
+                    label: 'Procurement Value (₹)',
+                    data: supplierValueData.map(item => item[1]),
+                    backgroundColor: '#0D9488',
+                    borderColor: '#064E3B',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+    {% if session.pop('show_welcome', False) %}
+    <div class="modal fade" id="welcomeModal" tabindex="-1"
+         aria-labelledby="welcomeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="welcomeModalLabel">
+                        Welcome to OptiChain!
+                    </h5>
+                </div>
+
+                <div class="modal-body text-center">
+                    <h4>Welcome, {{ session['username'] }}!</h4>
+                    <p class="mb-2">
+                        Your role: <strong>{{ session['role'] }}</strong>
+                    </p>
+                    <p class="mb-0">You have successfully logged in.</p>
+                </div>
+
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-primary"
+                            data-bs-dismiss="modal">
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const welcomeModal = new bootstrap.Modal(
+                document.getElementById('welcomeModal')
+            );
+            welcomeModal.show();
+        });
+    </script>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
