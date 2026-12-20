@@ -2,6 +2,7 @@ import joblib
 import pandas as pd
 import requests
 import time
+import urllib.request
 from decimal import Decimal, InvalidOperation
 from database.db_config import get_db_connection
 from werkzeug.security import check_password_hash
@@ -170,8 +171,26 @@ def serve_project_image(filename):
     image_folder = os.path.join(app.root_path, "Images")
     return send_from_directory(image_folder, filename)
 
+
+
 # Load trained delivery-time prediction model
-delivery_model = joblib.load("ml_model/delivery_time_model_compressed.pkl")
+model_path = os.path.join(
+    app.root_path,
+    "ml_model",
+    "delivery_time_model_compressed.pkl"
+)
+
+os.makedirs(os.path.dirname(model_path), exist_ok=True)
+
+if not os.path.exists(model_path):
+    model_url = (
+        "https://github.com/vaishnavi2693/OptiChain/releases/download/"
+        "v1.0.0/delivery_time_model_compressed.pkl"
+    )
+    urllib.request.urlretrieve(model_url, model_path)
+
+delivery_model = joblib.load(model_path)
+
 
 # Login
 @app.route("/", methods=["GET", "POST"])
