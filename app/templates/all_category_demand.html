@@ -123,12 +123,11 @@
     </style>
 </head>
 
-<body class="dashboard-page ai-demand-page">
-
+<body class="dashboard-page ai-demand-page {% if demo_mode|default(false) %}public-demo-dashboard{% endif %}">
 <!-- Header -->
 <header class="app-header">
 
-    <a href="{{ url_for('dashboard') }}"
+    <a href="{{ url_for('public_demo_dashboard') if demo_mode|default(false) else url_for('dashboard') }}"
        class="brand brand-link"
        aria-label="OptiChain dashboard">
 
@@ -139,8 +138,13 @@
     </a>
 
     <div class="header-user">
-        <span>{{ session['username'] }} ({{ session['role'] }})</span>
-        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        {% if demo_mode|default(false) %}
+            <span>Public Demo</span>
+            <a href="{{ url_for('home') }}" class="logout-btn">Login</a>
+        {% else %}
+            <span>{{ session['username'] }} ({{ session['role'] }})</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        {% endif %}
     </div>
 
 </header>
@@ -164,7 +168,7 @@
                 </p>
             </div>
 
-            <a href="{{ url_for('ai_demand_inventory') }}"
+            <a href="{{ url_for('demo_ai_demand_inventory') if demo_mode|default(false) else url_for('ai_demand_inventory') }}"
                class="back-btn">
 
                 <i class="bi bi-arrow-left me-2"></i>

@@ -367,13 +367,13 @@
     </style>
 </head>
 
-<body class="dashboard-page">
+<body class="dashboard-page {% if demo_mode|default(false) %}public-demo-dashboard{% endif %}">
 
     <!-- Header -->
 
     <header class="app-header">
 
-        <a href="{{ url_for('dashboard') }}"
+        <a href="{{ url_for('public_demo_dashboard') if demo_mode|default(false) else url_for('dashboard') }}"
            class="brand brand-link"
            aria-label="OptiChain dashboard">
 
@@ -384,11 +384,16 @@
         </a>
 
         <div class="header-user">
-            <span>{{ session.get('username') }} ({{ session.get('role') }})</span>
+            {% if demo_mode|default(false) %}
+                <span>Public Demo</span>
+                <a href="{{ url_for('home') }}" class="logout-btn">Login</a>
+            {% else %}
+                <span>{{ session.get('username') }} ({{ session.get('role') }})</span>
 
-            <a href="{{ url_for('logout') }}" class="logout-btn">
-                Logout
-            </a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    Logout
+                </a>
+            {% endif %}
         </div>
 
     </header>
@@ -403,53 +408,105 @@
 
             <nav class="sidebar-nav">
 
-                <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+    <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
 
-                <a href="{{ url_for('suppliers') }}" class="sidebar-link">
-                    <i class="bi bi-people-fill"></i>
-                    <span>Supplier Management</span>
-                </a>
+    {% if demo_mode|default(false) %}
 
-                <a href="{{ url_for('procurement') }}" class="sidebar-link">
-                    <i class="bi bi-cart-check-fill"></i>
-                    <span>Procurement Management</span>
-                </a>
+        <a href="{{ url_for('demo_suppliers') }}" class="sidebar-link">
+            <i class="bi bi-people-fill"></i>
+            <span>Supplier Management</span>
+        </a>
 
-                <a href="{{ url_for('inventory') }}" class="sidebar-link active">
-                    <i class="bi bi-box-seam-fill"></i>
-                    <span>Inventory Management</span>
-                </a>
+        <a href="{{ url_for('demo_procurement') }}" class="sidebar-link">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Procurement Management</span>
+        </a>
 
-                <a href="{{ url_for('shipments') }}" class="sidebar-link">
-                    <i class="bi bi-truck"></i>
-                    <span>Shipment Tracking</span>
-                </a>
+        <a href="{{ url_for('demo_inventory') }}" class="sidebar-link active">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Inventory Management</span>
+        </a>
 
-                <a href="{{ url_for('historical_records') }}" class="sidebar-link">
-                    <i class="bi bi-database-fill"></i>
-                    <span>Historical Records</span>
-                </a>
+        <a href="{{ url_for('demo_shipments') }}" class="sidebar-link">
+            <i class="bi bi-truck"></i>
+            <span>Shipment Tracking</span>
+        </a>
 
-                <div class="sidebar-divider"></div>
+        <a href="{{ url_for('demo_historical_records') }}" class="sidebar-link">
+            <i class="bi bi-database-fill"></i>
+            <span>Historical Records</span>
+        </a>
 
-                <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+    {% else %}
 
-                <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
-                    <i class="bi bi-robot"></i>
-                    <span>AI Delivery Intelligence</span>
-                </a>
+        <a href="{{ url_for('suppliers') }}" class="sidebar-link">
+            <i class="bi bi-people-fill"></i>
+            <span>Supplier Management</span>
+        </a>
 
-                <a href="{{ url_for('ai_demand_inventory') }}" class="sidebar-link">
-                    <i class="bi bi-boxes"></i>
-                    <span>AI Demand &amp; Inventory</span>
-                </a>
+        <a href="{{ url_for('procurement') }}" class="sidebar-link">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Procurement Management</span>
+        </a>
 
-                <a href="{{ url_for('route_optimization') }}" class="sidebar-link">
-                    <i class="bi bi-signpost-split"></i>
-                    <span>Route Optimization</span>
-                </a>
+        <a href="{{ url_for('inventory') }}" class="sidebar-link active">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Inventory Management</span>
+        </a>
 
-            </nav>
+        <a href="{{ url_for('shipments') }}" class="sidebar-link">
+            <i class="bi bi-truck"></i>
+            <span>Shipment Tracking</span>
+        </a>
+
+        <a href="{{ url_for('historical_records') }}" class="sidebar-link">
+            <i class="bi bi-database-fill"></i>
+            <span>Historical Records</span>
+        </a>
+
+    {% endif %}
+
+    <div class="sidebar-divider"></div>
+
+    <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+
+    {% if demo_mode|default(false) %}
+
+        <a href="{{ url_for('demo_ai_delivery_intelligence') }}" class="sidebar-link">
+            <i class="bi bi-robot"></i>
+            <span>AI Delivery Intelligence</span>
+        </a>
+
+        <a href="{{ url_for('demo_ai_demand_inventory') }}" class="sidebar-link">
+            <i class="bi bi-boxes"></i>
+            <span>AI Demand &amp; Inventory</span>
+        </a>
+
+        <a href="{{ url_for('demo_route_optimization') }}" class="sidebar-link">
+            <i class="bi bi-signpost-split"></i>
+            <span>Route Optimization</span>
+        </a>
+
+    {% else %}
+
+        <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
+            <i class="bi bi-robot"></i>
+            <span>AI Delivery Intelligence</span>
+        </a>
+
+        <a href="{{ url_for('ai_demand_inventory') }}" class="sidebar-link">
+            <i class="bi bi-boxes"></i>
+            <span>AI Demand &amp; Inventory</span>
+        </a>
+
+        <a href="{{ url_for('route_optimization') }}" class="sidebar-link">
+            <i class="bi bi-signpost-split"></i>
+            <span>Route Optimization</span>
+        </a>
+
+    {% endif %}
+
+</nav>
 
         </aside>
 
@@ -466,7 +523,11 @@
                 </h3>
 
                 <p class="page-subtitle mb-0">
-                    Manage products, monitor stock levels and track warehouse inventory.
+                     {% if demo_mode|default(false) %}
+        View sample products, stock levels and warehouse inventory in the public demo.
+    {% else %}
+        Manage products, monitor stock levels and track warehouse inventory.
+    {% endif %}
                 </p>
             </div>
 <!-- Inventory Records -->
@@ -522,7 +583,9 @@
                             <th>Warehouse</th>
                             <th>Supplier</th>
                             <th>Stock Status</th>
+                            {% if not demo_mode|default(false) %}
                             <th>Action</th>
+                            {% endif %}
                         </tr>
                     </thead>
 
@@ -559,6 +622,7 @@
                                 {% endif %}
                             </td>
 
+{% if not demo_mode|default(false) %}
                             <td>
                                 <div class="d-flex gap-1">
 
@@ -589,12 +653,12 @@
 
                                 </div>
                             </td>
-                        </tr>
+                            {% endif %}
 
                         {% else %}
 
                         <tr>
-                            <td colspan="11" class="text-center text-muted py-4">
+                            <td colspan="{{ 10 if demo_mode|default(false) else 11 }}" class="text-center text-muted py-4">
                                 <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                                 No inventory records found.
                             </td>
@@ -634,6 +698,8 @@
                     </div>
                 {% endif %}
             {% endwith %}
+
+            {% if not demo_mode|default(false) %}
 
             <!-- Bulk Import and Export -->
 
@@ -727,12 +793,12 @@
 
             </div>
 
-            
+            {% endif %}
+
 
             <!-- Add New Product -->
 
-            {% if session.get('role') in ['Administrator', 'Logistics Manager'] %}
-
+{% if not demo_mode|default(false) and session.get('role') in ['Administrator', 'Logistics Manager'] %}
                 <div class="content-card">
 
                     <h5 class="section-title mb-4">

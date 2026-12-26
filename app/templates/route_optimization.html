@@ -242,12 +242,11 @@
     </style>
 </head>
 
-<body class="dashboard-page route-page">
-
+<body class="dashboard-page route-page {% if demo_mode|default(false) %}public-demo-dashboard{% endif %}"></body>
 <!-- Header -->
 <header class="app-header">
 
-    <a href="{{ url_for('dashboard') }}"
+    <a href="{{ url_for('public_demo_dashboard') if demo_mode|default(false) else url_for('dashboard') }}"
        class="brand brand-link"
        aria-label="OptiChain dashboard">
 
@@ -258,8 +257,25 @@
     </a>
 
     <div class="header-user">
-        <span>{{ session['username'] }} ({{ session['role'] }})</span>
-        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+
+        {% if demo_mode|default(false) %}
+
+            <span>Public Demo</span>
+
+            <a href="{{ url_for('home') }}" class="logout-btn">
+                Login
+            </a>
+
+        {% else %}
+
+            <span>{{ session['username'] }} ({{ session['role'] }})</span>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                Logout
+            </a>
+
+        {% endif %}
+
     </div>
 
 </header>
@@ -269,58 +285,63 @@
     <!-- Sidebar -->
     <aside class="dashboard-sidebar">
 
-        <nav class="sidebar-nav">
+    <nav class="sidebar-nav">
 
-            <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+        <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
 
-            <a href="{{ url_for('suppliers') }}" class="sidebar-link">
-                <i class="bi bi-people-fill"></i>
-                <span>Supplier Management</span>
-            </a>
+        <a href="{{ url_for('demo_suppliers') if demo_mode|default(false) else url_for('suppliers') }}"
+           class="sidebar-link">
+            <i class="bi bi-people-fill"></i>
+            <span>Supplier Management</span>
+        </a>
 
-            <a href="{{ url_for('procurement') }}" class="sidebar-link">
-                <i class="bi bi-cart-check-fill"></i>
-                <span>Procurement Management</span>
-            </a>
+        <a href="{{ url_for('demo_procurement') if demo_mode|default(false) else url_for('procurement') }}"
+           class="sidebar-link">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Procurement Management</span>
+        </a>
 
-            <a href="{{ url_for('inventory') }}" class="sidebar-link">
-                <i class="bi bi-box-seam-fill"></i>
-                <span>Inventory Management</span>
-            </a>
+        <a href="{{ url_for('demo_inventory') if demo_mode|default(false) else url_for('inventory') }}"
+           class="sidebar-link">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Inventory Management</span>
+        </a>
 
-            <a href="{{ url_for('shipments') }}" class="sidebar-link">
-                <i class="bi bi-truck"></i>
-                <span>Shipment Tracking</span>
-            </a>
+        <a href="{{ url_for('demo_shipments') if demo_mode|default(false) else url_for('shipments') }}"
+           class="sidebar-link">
+            <i class="bi bi-truck"></i>
+            <span>Shipment Tracking</span>
+        </a>
 
-            <a href="{{ url_for('historical_records') }}" class="sidebar-link">
-                <i class="bi bi-database-fill"></i>
-                <span>Historical Records</span>
-            </a>
+        <a href="{{ url_for('demo_historical_records') if demo_mode|default(false) else url_for('historical_records') }}"
+           class="sidebar-link">
+            <i class="bi bi-database-fill"></i>
+            <span>Historical Records</span>
+        </a>
 
-            <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+        <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
 
-            <a href="{{ url_for('ai_delivery_intelligence') }}"
-               class="sidebar-link">
-                <i class="bi bi-robot"></i>
-                <span>AI Delivery Intelligence</span>
-            </a>
+        <a href="{{ url_for('demo_ai_delivery_intelligence') if demo_mode|default(false) else url_for('ai_delivery_intelligence') }}"
+           class="sidebar-link">
+            <i class="bi bi-robot"></i>
+            <span>AI Delivery Intelligence</span>
+        </a>
 
-            <a href="{{ url_for('ai_demand_inventory') }}"
-               class="sidebar-link">
-                <i class="bi bi-boxes"></i>
-                <span>AI Demand &amp; Inventory</span>
-            </a>
+        <a href="{{ url_for('demo_ai_demand_inventory') if demo_mode|default(false) else url_for('ai_demand_inventory') }}"
+           class="sidebar-link">
+            <i class="bi bi-boxes"></i>
+            <span>AI Demand &amp; Inventory</span>
+        </a>
 
-            <a href="{{ url_for('route_optimization') }}"
-               class="sidebar-link active">
-                <i class="bi bi-signpost-split"></i>
-                <span>Route Optimization</span>
-            </a>
+        <a href="{{ url_for('demo_route_optimization') if demo_mode|default(false) else url_for('route_optimization') }}"
+           class="sidebar-link active">
+            <i class="bi bi-signpost-split"></i>
+            <span>Route Optimization</span>
+        </a>
 
-        </nav>
+    </nav>
 
-    </aside>
+</aside>
 
     <!-- Main Content -->
     <main class="dashboard-content">
@@ -334,8 +355,13 @@
             </h3>
 
             <p class="page-subtitle mb-0">
-                Calculate road routes and review shipment travel distance
-                and estimated journey duration.
+                 {% if demo_mode|default(false) %}
+        Explore road routes and estimated shipment travel distances
+        using sample shipment records.
+    {% else %}
+        Calculate road routes and review shipment travel distance
+        and estimated journey duration.
+    {% endif %}
             </p>
 
         </div>
@@ -437,7 +463,7 @@
             {% if shipments %}
 
             <form method="POST"
-                  action="{{ url_for('route_optimization') }}">
+              action="{{ url_for('demo_route_optimization') if demo_mode|default(false) else url_for('route_optimization') }}">
 
                 <div class="row g-3 align-items-end">
 
@@ -500,9 +526,9 @@
                     before calculating a route.
                 </p>
 
-                <a href="{{ url_for('shipments') }}"
-                   class="btn btn-sm"
-                   style="background:#064E3B;color:white;">
+                <a href="{{ url_for('demo_shipments') if demo_mode|default(false) else url_for('shipments') }}"
+   class="btn btn-sm"
+   style="background:#064E3B;color:white;">
 
                     <i class="bi bi-plus-circle me-1"></i>
                     Go to Shipment Tracking

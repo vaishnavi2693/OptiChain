@@ -177,7 +177,7 @@ def serve_project_image(filename):
 model_path = os.path.join(
     app.root_path,
     "ml_model",
-    "delivery_time_model_compressed.pkl"
+    "delivery_time_model_light.pkl"
 )
 
 os.makedirs(os.path.dirname(model_path), exist_ok=True)
@@ -185,7 +185,7 @@ os.makedirs(os.path.dirname(model_path), exist_ok=True)
 if not os.path.exists(model_path):
     model_url = (
         "https://github.com/vaishnavi2693/OptiChain/releases/download/"
-        "v1.0.0/delivery_time_model_compressed.pkl"
+        "v1.0.0/delivery_time_model_light.pkl"
     )
     urllib.request.urlretrieve(model_url, model_path)
 
@@ -193,6 +193,9 @@ delivery_model = joblib.load(model_path)
 
 
 # Login
+@app.route("/demo")
+def public_demo():
+    return redirect(url_for("public_demo_dashboard"))
 @app.route("/", methods=["GET", "POST"])
 def home():
 
@@ -372,15 +375,15 @@ def dashboard():
         # Live Procurement Value by Supplier
 
         cursor.execute("""
-            SELECT
-                s.supplier_name,
-                COALESCE(SUM(p.total_amount), 0) AS total_value
-            FROM suppliers s
-            LEFT JOIN procurement p
-                ON s.supplier_id = p.supplier_id
-            GROUP BY s.supplier_id, s.supplier_name
-            ORDER BY total_value DESC
-        """)
+    SELECT
+        s.supplier_name,
+        COALESCE(SUM(p.total_cost), 0) AS total_value
+    FROM suppliers s
+    LEFT JOIN procurement p
+        ON s.supplier_id = p.supplier_id
+    GROUP BY s.supplier_id, s.supplier_name
+    ORDER BY total_value DESC
+""")
 
         supplier_value_data = cursor.fetchall()
 
@@ -422,6 +425,183 @@ def dashboard():
         supplier_value_data=supplier_value_data,
         product_categories=product_categories
 
+    )
+
+
+# Public Demo Dashboard
+
+@app.route("/demo/dashboard")
+def public_demo_dashboard():
+
+    connection = get_db_connection()
+    cursor = connection.cursor()
+
+    try:
+        # Sample operational data
+
+        cursor.execute("SELECT COUNT(*) FROM suppliers")
+        total_suppliers = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM procurement")
+        total_orders = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM inventory")
+        total_products = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM shipments")
+        total_shipments = cursor.fetchone()[0]
+
+        # Historical Supply Chain Insights
+
+        cursor.execute("""
+            SELECT
+                COUNT(DISTINCT order_id),
+                COUNT(DISTINCT shipping_mode),
+                ROUND(AVG(actual_shipping_days), 2),
+                COUNT(DISTINCT category_name)
+            FROM dataco_historical_records
+        """)
+
+        (
+            historical_orders,
+            shipping_modes,
+            average_delivery_days,
+            product_categories
+        ) = cursor.fetchone()
+
+        # Historical Delivery Analytics by Shipping Mode
+
+        cursor.execute("""
+            SELECT
+                shipping_mode,
+                ROUND(AVG(actual_shipping_days), 2)
+            FROM dataco_historical_records
+            GROUP BY shipping_mode
+        """)
+
+        delivery_data = dict(cursor.fetchall())
+
+        # Historical Product Demand by Category
+
+        cursor.execute("""
+            SELECT
+                category_name,
+                SUM(order_item_quantity) AS total_quantity_ordered
+            FROM dataco_historical_records
+            GROUP BY category_name
+            ORDER BY total_quantity_ordered DESC
+            LIMIT 10
+        """)
+
+        product_demand_data = cursor.fetchall()
+
+        # Historical Order Volume by Market
+
+        cursor.execute("""
+            SELECT
+                market,
+                COUNT(DISTINCT order_id) AS total_orders
+            FROM dataco_historical_records
+            GROUP BY market
+            ORDER BY total_orders DESC
+        """)
+
+        market_order_data = cursor.fetchall()
+
+        # Historical Order Volume by Region
+
+        cursor.execute("""
+            SELECT
+                order_region,
+                COUNT(DISTINCT order_id) AS total_orders
+            FROM dataco_historical_records
+            GROUP BY order_region
+            ORDER BY total_orders DESC
+            LIMIT 10
+        """)
+
+        region_order_data = cursor.fetchall()
+
+        # Historical Order Quantity by Customer Segment
+
+        cursor.execute("""
+            SELECT
+                customer_segment,
+                SUM(order_item_quantity) AS total_quantity
+            FROM dataco_historical_records
+            GROUP BY customer_segment
+            ORDER BY total_quantity DESC
+        """)
+
+        customer_segment_data = cursor.fetchall()
+
+        # Sample Purchase Orders by Supplier
+
+        cursor.execute("""
+            SELECT
+                s.supplier_name,
+                COUNT(p.procurement_id) AS total_orders
+            FROM suppliers s
+            LEFT JOIN procurement p
+                ON s.supplier_id = p.supplier_id
+            GROUP BY s.supplier_id, s.supplier_name
+            ORDER BY total_orders DESC
+        """)
+
+        supplier_order_data = cursor.fetchall()
+
+        # Sample Procurement Value by Supplier
+
+        cursor.execute("""
+            SELECT
+                s.supplier_name,
+                COALESCE(SUM(p.total_cost), 0) AS total_value
+            FROM suppliers s
+            LEFT JOIN procurement p
+                ON s.supplier_id = p.supplier_id
+            GROUP BY s.supplier_id, s.supplier_name
+            ORDER BY total_value DESC
+        """)
+
+        supplier_value_data = cursor.fetchall()
+
+        # Historical Monthly Product Demand
+
+        cursor.execute("""
+            SELECT
+                order_month,
+                SUM(order_item_quantity) AS total_quantity_ordered
+            FROM dataco_historical_records
+            GROUP BY order_month
+            ORDER BY order_month
+        """)
+
+        monthly_demand_data = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "dashboard.html",
+        total_suppliers=total_suppliers,
+        total_orders=total_orders,
+        total_products=total_products,
+        total_shipments=total_shipments,
+        total_predictions=None,
+        delivery_data=delivery_data,
+        product_demand_data=product_demand_data,
+        monthly_demand_data=monthly_demand_data,
+        historical_orders=historical_orders,
+        shipping_modes=shipping_modes,
+        average_delivery_days=average_delivery_days,
+        customer_segment_data=customer_segment_data,
+        market_order_data=market_order_data,
+        region_order_data=region_order_data,
+        supplier_order_data=supplier_order_data,
+        supplier_value_data=supplier_value_data,
+        product_categories=product_categories,
+        demo_mode=True
     )
 
 
@@ -517,6 +697,34 @@ def predict_delivery():
     return render_template("predict_delivery.html")
 
 # Supplier Management
+
+# Public Demo - Supplier Management (Read Only)
+
+@app.route("/demo/suppliers")
+def demo_suppliers():
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            "SELECT * FROM suppliers ORDER BY supplier_id DESC"
+        )
+
+        supplier_list = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "suppliers.html",
+        suppliers=supplier_list,
+        demo_mode=True
+    )
+
+
+# Private supplier
 @app.route("/suppliers", methods=["GET", "POST"])
 @role_required("Administrator", "Procurement Manager", methods=["POST"])
 def suppliers():
@@ -913,6 +1121,45 @@ def delete_supplier(supplier_id):
 
 
 # Procurement Management
+# Public Demo - Procurement Management (Read Only)
+
+@app.route("/demo/procurement")
+def demo_procurement():
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT supplier_id, supplier_name
+            FROM suppliers
+            ORDER BY supplier_name
+        """)
+
+        supplier_list = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT p.*, s.supplier_name
+            FROM procurement p
+            LEFT JOIN suppliers s
+                ON p.supplier_id = s.supplier_id
+            ORDER BY p.procurement_id DESC
+        """)
+
+        order_list = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "procurement.html",
+        suppliers=supplier_list,
+        orders=order_list,
+        demo_mode=True
+    )
+
+#private procurement
 @app.route("/procurement", methods=["GET", "POST"])
 @role_required("Administrator", "Procurement Manager", methods=["POST"])
 def procurement():
@@ -1037,7 +1284,7 @@ def export_procurement():
                 s.supplier_name,
                 p.order_date,
                 p.expected_delivery_date,
-                p.total_amount,
+                p.total_cost,
                 p.order_status
             FROM procurement p
             LEFT JOIN suppliers s
@@ -1406,6 +1653,46 @@ def delete_procurement(procurement_id):
         connection.close()
 
     return redirect(url_for("procurement"))
+
+# Public Demo - Inventory Management (Read Only)
+
+@app.route("/demo/inventory")
+def demo_inventory():
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT supplier_id, supplier_name
+            FROM suppliers
+            ORDER BY supplier_name
+        """)
+
+        supplier_list = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT i.*, s.supplier_name
+            FROM inventory i
+            LEFT JOIN suppliers s
+                ON i.supplier_id = s.supplier_id
+            ORDER BY i.product_id DESC
+        """)
+
+        product_list = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "inventory.html",
+        suppliers=supplier_list,
+        products=product_list,
+        demo_mode=True
+    )
+
+#privete inventory
 
 # Bulk Import Inventory from Excel or CSV
 @app.route("/import_inventory", methods=["POST"])
@@ -1870,6 +2157,50 @@ def delete_inventory(product_id):
 
 
 # Shipment Tracking
+
+# Public Demo - Shipment Tracking (Read Only)
+
+@app.route("/demo/shipments")
+def demo_shipments():
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT
+                procurement_id,
+                purchase_order_number
+            FROM procurement
+            ORDER BY procurement_id DESC
+        """)
+
+        order_list = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT
+                sh.*,
+                p.purchase_order_number
+            FROM shipments sh
+            LEFT JOIN procurement p
+                ON sh.procurement_id = p.procurement_id
+            ORDER BY sh.shipment_id DESC
+        """)
+
+        shipment_list = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "shipments.html",
+        orders=order_list,
+        shipments=shipment_list,
+        demo_mode=True
+    )
+
+#private shipement
 @app.route("/shipments", methods=["GET", "POST"])
 @role_required("Administrator", "Logistics Manager", methods=["POST"])
 def shipments():
@@ -2361,6 +2692,7 @@ def import_shipments():
     return redirect(url_for("shipments"))
 
 
+#Route Optimization
 @app.route("/route_optimization", methods=["GET", "POST"])
 def route_optimization():
 
@@ -2488,8 +2820,338 @@ def route_optimization():
         route_error=route_error
     )
 
+# Public Demo - Route Optimization
+@app.route("/demo/route-optimization", methods=["GET", "POST"])
+def demo_route_optimization():
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    route_shipment = None
+    shipment_list = []
+    route_result = None
+    route_error = None
+
+    try:
+        # Retrieve sample shipments with valid origin and destination
+        cursor.execute("""
+            SELECT
+                shipment_id,
+                tracking_number,
+                origin,
+                destination,
+                shipping_mode,
+                shipment_date,
+                expected_delivery_date,
+                shipment_status
+            FROM shipments
+            WHERE origin IS NOT NULL
+              AND origin != ''
+              AND destination IS NOT NULL
+              AND destination != ''
+            ORDER BY shipment_id DESC
+        """)
+
+        shipment_list = cursor.fetchall()
+
+        if request.method == "POST":
+
+            selected_id = request.form.get("shipment_id")
+
+            cursor.execute("""
+                SELECT
+                    shipment_id,
+                    tracking_number,
+                    origin,
+                    destination,
+                    shipping_mode,
+                    shipment_date,
+                    expected_delivery_date,
+                    shipment_status
+                FROM shipments
+                WHERE shipment_id = %s
+                  AND origin IS NOT NULL
+                  AND origin != ''
+                  AND destination IS NOT NULL
+                  AND destination != ''
+            """, (selected_id,))
+
+            route_shipment = cursor.fetchone()
+
+            if route_shipment:
+
+                origin_coords = geocode_location(
+                    route_shipment["origin"]
+                )
+
+                destination_coords = geocode_location(
+                    route_shipment["destination"]
+                )
+
+                if origin_coords and destination_coords:
+
+                    route_result = calculate_osrm_route(
+                        origin_coords,
+                        destination_coords
+                    )
+
+                    if not route_result:
+                        route_error = (
+                            "Unable to calculate the road route. "
+                            "Please try again later."
+                        )
+
+                else:
+                    route_error = (
+                        "Unable to find coordinates for the origin "
+                        "or destination. Please check the location names."
+                    )
+
+            else:
+                route_error = "Selected shipment was not found."
+
+    except Exception as error:
+
+        print("Public route optimization error:", error)
+
+        route_error = (
+            "An error occurred while calculating the route. "
+            "Please try again later."
+        )
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "route_optimization.html",
+        shipments=shipment_list,
+        route_shipment=route_shipment,
+        route_result=route_result,
+        route_error=route_error,
+        demo_mode=True
+    )
 
 # Historical Records Management
+
+# Public Demo - Historical Records (Read Only)
+
+@app.route("/demo/historical-records")
+def demo_historical_records():
+
+    search_term = request.args.get("search", "").strip()
+    shipping_mode = request.args.get("shipping_mode", "").strip()
+    market = request.args.get("market", "").strip()
+    category = request.args.get("category", "").strip()
+    customer_segment = request.args.get("customer_segment", "").strip()
+    order_month = request.args.get("order_month", "").strip()
+
+    page = max(request.args.get("page", 1, type=int), 1)
+    per_page = 20
+    offset = (page - 1) * per_page
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        # Retrieve filter options
+
+        cursor.execute("""
+            SELECT DISTINCT shipping_mode
+            FROM dataco_historical_records
+            WHERE shipping_mode IS NOT NULL
+            ORDER BY shipping_mode
+        """)
+        shipping_modes = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT DISTINCT market
+            FROM dataco_historical_records
+            WHERE market IS NOT NULL
+            ORDER BY market
+        """)
+        markets = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT DISTINCT category_name
+            FROM dataco_historical_records
+            WHERE category_name IS NOT NULL
+            ORDER BY category_name
+        """)
+        categories = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT DISTINCT customer_segment
+            FROM dataco_historical_records
+            WHERE customer_segment IS NOT NULL
+            ORDER BY customer_segment
+        """)
+        customer_segments = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT DISTINCT order_month
+            FROM dataco_historical_records
+            WHERE order_month IS NOT NULL
+            ORDER BY order_month
+        """)
+        months = cursor.fetchall()
+
+        # Historical Dataset Summary
+
+        cursor.execute("""
+            SELECT
+                COUNT(*) AS total_historical_records,
+                COUNT(DISTINCT order_id) AS unique_orders,
+                ROUND(AVG(actual_shipping_days), 2) AS average_shipping_days,
+                COUNT(DISTINCT shipping_mode) AS total_shipping_modes,
+                COUNT(DISTINCT category_name) AS total_categories
+            FROM dataco_historical_records
+        """)
+
+        summary = cursor.fetchone()
+
+        # Build search and filter conditions
+
+        conditions = []
+        values = []
+
+        if search_term:
+            search_value = f"%{search_term}%"
+
+            conditions.append("""
+                (
+                    CAST(order_id AS CHAR) LIKE %s
+                    OR shipping_mode LIKE %s
+                    OR market LIKE %s
+                    OR order_region LIKE %s
+                    OR category_name LIKE %s
+                    OR customer_segment LIKE %s
+                )
+            """)
+
+            values.extend([search_value] * 6)
+
+        if shipping_mode:
+            conditions.append("shipping_mode = %s")
+            values.append(shipping_mode)
+
+        if market:
+            conditions.append("market = %s")
+            values.append(market)
+
+        if category:
+            conditions.append("category_name = %s")
+            values.append(category)
+
+        if customer_segment:
+            conditions.append("customer_segment = %s")
+            values.append(customer_segment)
+
+        if order_month:
+            conditions.append("order_month = %s")
+            values.append(order_month)
+
+        where_clause = ""
+
+        if conditions:
+            where_clause = " WHERE " + " AND ".join(conditions)
+
+        # Count matching records
+
+        cursor.execute(
+            "SELECT COUNT(*) AS total FROM dataco_historical_records"
+            + where_clause,
+            tuple(values)
+        )
+
+        total_records = cursor.fetchone()["total"]
+
+        # Calculate pagination
+
+        total_pages = (total_records + per_page - 1) // per_page
+        page = min(page, max(total_pages, 1))
+        offset = (page - 1) * per_page
+
+        # Retrieve current page
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM dataco_historical_records
+            """
+            + where_clause +
+            """
+            ORDER BY record_id DESC
+            LIMIT %s OFFSET %s
+            """,
+            tuple(values) + (per_page, offset)
+        )
+
+        records = cursor.fetchall()
+
+        page_numbers = list(
+            range(
+                max(1, page - 2),
+                min(total_pages, page + 2) + 1
+            )
+        )
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    return render_template(
+        "historical_records.html",
+        records=records,
+        search_term=search_term,
+        page=page,
+        total_pages=total_pages,
+        total_records=total_records,
+        summary=summary,
+        page_numbers=page_numbers,
+        shipping_modes=shipping_modes,
+        markets=markets,
+        categories=categories,
+        customer_segments=customer_segments,
+        months=months,
+        selected_shipping_mode=shipping_mode,
+        selected_market=market,
+        selected_category=category,
+        selected_customer_segment=customer_segment,
+        selected_order_month=order_month,
+        demo_mode=True
+    )
+# Public Demo - Historical Record Details (Read Only)
+
+@app.route("/demo/historical-records/<int:record_id>")
+def demo_view_historical_record(record_id):
+
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        cursor.execute("""
+            SELECT *
+            FROM dataco_historical_records
+            WHERE record_id = %s
+        """, (record_id,))
+
+        record = cursor.fetchone()
+
+    finally:
+        cursor.close()
+        connection.close()
+
+    if not record:
+        return redirect(url_for("demo_historical_records"))
+
+    return render_template(
+        "view_historical_record.html",
+        record=record,
+        demo_mode=True
+    )
+
+#private historical record
 @app.route("/historical_records")
 def historical_records():
 
@@ -2903,6 +3565,70 @@ def model_performance():
 
 
 # AI Delivery Intelligence
+
+# Public Demo - AI Delivery Intelligence
+@app.route("/demo/ai-delivery-intelligence", methods=["GET", "POST"])
+def demo_ai_delivery_intelligence():
+
+    predicted_days = None
+    error = None
+
+    if request.method == "POST":
+        try:
+            scheduled_days = int(request.form.get("scheduled_days"))
+            quantity = int(request.form.get("quantity"))
+            price = float(request.form.get("price"))
+            month = int(request.form.get("month"))
+            day = int(request.form.get("day"))
+
+            if scheduled_days < 0:
+                raise ValueError("Scheduled days cannot be negative.")
+
+            if quantity < 1:
+                raise ValueError("Quantity must be at least 1.")
+
+            if price < 0:
+                raise ValueError("Price cannot be negative.")
+
+            if month < 1 or month > 12:
+                raise ValueError("Month must be between 1 and 12.")
+
+            if day < 0 or day > 6:
+                raise ValueError("Please select a valid day.")
+
+            input_data = pd.DataFrame([{
+                "Days for shipment (scheduled)": scheduled_days,
+                "Shipping Mode": request.form.get("shipping_mode"),
+                "Market": request.form.get("market"),
+                "Order Region": request.form.get("region"),
+                "Category Name": request.form.get("category"),
+                "Customer Segment": request.form.get("segment"),
+                "Order Item Quantity": quantity,
+                "Product Price": price,
+                "Order Month": month,
+                "Order Day": day
+            }])
+
+            prediction = delivery_model.predict(input_data)[0]
+            predicted_days = round(float(prediction), 2)
+
+        except ValueError as e:
+            error = str(e)
+
+        except Exception as e:
+            error = f"Unable to generate prediction: {e}"
+
+    return render_template(
+        "ai_delivery_intelligence.html",
+        total_predictions=None,
+        average_predicted_days=None,
+        recent_history=[],
+        predicted_days=predicted_days,
+        error=error,
+        demo_mode=True
+    )
+
+#Private ai delivery intelligence
 @app.route("/ai_delivery_intelligence", methods=["GET", "POST"])
 @role_required("Administrator", methods=["POST"])
 def ai_delivery_intelligence():
@@ -3098,7 +3824,7 @@ def shipment_analysis():
         delayed_shipments=delayed_shipments
     )
 
-
+# AI Demand Inventory
 @app.route("/ai_demand_inventory")
 def ai_demand_inventory():
 
@@ -3318,12 +4044,10 @@ def ai_demand_inventory():
             connection.close()
 
 
-# View All Historical Category Demand
-@app.route("/all_category_demand")
-def all_category_demand():
 
-    if "username" not in session:
-        return redirect(url_for("home"))
+# Public Demo - All Historical Category Demand
+@app.route("/demo/all-category-demand")
+def demo_all_category_demand():
 
     try:
         df = pd.read_csv("dataset/monthly_demand_data.csv")
@@ -3363,11 +4087,223 @@ def all_category_demand():
             "all_category_demand.html",
             category_summary=category_summary,
             total_historical_demand=total_historical_demand,
-            total_categories=len(category_summary)
+            total_categories=len(category_summary),
+            demo_mode=True
         )
 
     except Exception as e:
-        return f"Error loading category demand records: {e}"
+        return f"Error loading public category demand records: {e}"
+
+
+# Public Demo - AI Demand & Inventory
+
+@app.route("/demo/ai-demand-inventory")
+def demo_ai_demand_inventory():
+
+    connection = None
+    cursor = None
+
+    try:
+        # Read prepared historical demand data
+        df = pd.read_csv("dataset/monthly_demand_data.csv")
+
+        df["category"] = df["category"].astype(str).str.strip()
+        df["month"] = pd.to_datetime(df["month"], errors="coerce")
+        df["demand"] = pd.to_numeric(
+            df["demand"], errors="coerce"
+        ).fillna(0)
+
+        df = df.dropna(subset=["month"])
+
+        monthly_demand = (
+            df.groupby(["month", "category"])["demand"]
+            .sum()
+            .reset_index()
+        )
+
+        monthly_labels = (
+            monthly_demand["month"]
+            .drop_duplicates()
+            .sort_values()
+            .dt.strftime("%b %Y")
+            .tolist()
+        )
+
+        categories = sorted(
+            monthly_demand["category"].unique().tolist()
+        )
+
+        full_category_summary = (
+            monthly_demand.groupby("category")
+            .agg(
+                total_demand=("demand", "sum"),
+                average_monthly_demand=("demand", "mean"),
+                active_months=("demand", lambda x: (x > 0).sum())
+            )
+            .reset_index()
+            .sort_values("total_demand", ascending=False)
+        )
+
+        total_historical_demand = float(
+            full_category_summary["total_demand"].sum()
+        )
+
+        category_summary = (
+            full_category_summary.head(5).to_dict("records")
+        )
+
+        # Read sample inventory for public viewing only
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT
+                product_id,
+                product_name,
+                product_category,
+                sku,
+                quantity_available,
+                reorder_level,
+                unit_price
+            FROM inventory
+            ORDER BY product_name
+        """)
+
+        inventory = cursor.fetchall()
+
+        inventory_alerts = []
+
+        for product in inventory:
+            quantity = product["quantity_available"] or 0
+            reorder_level = product["reorder_level"] or 0
+
+            if quantity <= reorder_level:
+                inventory_alerts.append(product)
+
+        cursor.close()
+        cursor = None
+
+        demand_chart = []
+
+        for category in categories:
+            category_data = monthly_demand[
+                monthly_demand["category"] == category
+            ].copy()
+
+            category_data["month"] = (
+                category_data["month"].dt.strftime("%b %Y")
+            )
+
+            demand_chart.append({
+                "category": category,
+                "values": [
+                    float(
+                        category_data.loc[
+                            category_data["month"] == month, "demand"
+                        ].sum()
+                    )
+                    for month in monthly_labels
+                ]
+            })
+
+        # Prepare next-month historical baseline forecast
+        latest_month = monthly_demand["month"].max()
+        next_month = latest_month + pd.DateOffset(months=1)
+
+        latest_demand = monthly_demand[
+            monthly_demand["month"] == latest_month
+        ].copy()
+
+        next_month_forecast = []
+
+        for _, row in latest_demand.iterrows():
+            next_month_forecast.append({
+                "category": row["category"],
+                "previous_month_demand": float(row["demand"]),
+                "forecast_demand": float(row["demand"])
+            })
+
+        forecast_source_month = latest_month.strftime("%B %Y")
+        forecast_month = next_month.strftime("%B %Y")
+
+        # Read demand forecasting evaluation results
+        all_results = pd.read_csv(
+            "dataset/demand_method_comparison.csv"
+        )
+
+        regular_results = pd.read_csv(
+            "dataset/demand_method_comparison_regular.csv"
+        )
+
+        all_evaluation = (
+            all_results.groupby("method")
+            .agg(
+                MAE=("MAE", "mean"),
+                RMSE=("RMSE", "mean")
+            )
+            .reset_index()
+            .sort_values("MAE")
+            .round(2)
+            .to_dict("records")
+        )
+
+        regular_evaluation = (
+            regular_results.groupby("method")
+            .agg(
+                MAE=("MAE", "mean"),
+                RMSE=("RMSE", "mean")
+            )
+            .reset_index()
+            .sort_values("MAE")
+            .round(2)
+            .to_dict("records")
+        )
+
+        total_evaluated_categories = (
+            all_results["category"].nunique()
+        )
+
+        regular_evaluated_categories = (
+            regular_results["category"].nunique()
+        )
+
+        best_all_method = all_evaluation[0]["method"]
+        best_regular_method = regular_evaluation[0]["method"]
+
+        return render_template(
+            "ai_demand_inventory.html",
+            monthly_labels=monthly_labels,
+            categories=categories,
+            category_summary=category_summary,
+            total_historical_demand=total_historical_demand,
+            demand_chart=demand_chart,
+            next_month_forecast=next_month_forecast,
+            forecast_source_month=forecast_source_month,
+            forecast_month=forecast_month,
+            inventory=inventory,
+            inventory_alerts=inventory_alerts,
+            total_stock=sum(
+                product["quantity_available"] or 0
+                for product in inventory
+            ),
+            all_evaluation=all_evaluation,
+            regular_evaluation=regular_evaluation,
+            total_evaluated_categories=total_evaluated_categories,
+            regular_evaluated_categories=regular_evaluated_categories,
+            best_all_method=best_all_method,
+            best_regular_method=best_regular_method,
+            demo_mode=True
+        )
+
+    except Exception as e:
+        return f"Error loading public AI Demand & Inventory page: {e}"
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
 
 # User Management - Administrator Only
 @app.route("/user_management", methods=["GET", "POST"])

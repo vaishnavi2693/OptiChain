@@ -114,83 +114,146 @@
 
 </head>
 
-<body class="dashboard-page {% if session.get('role') == 'Administrator' %}admin-dashboard{% endif %}">
+<body class="dashboard-page {% if session.get('role') == 'Administrator' %}admin-dashboard{% endif %} {% if demo_mode %}public-demo-dashboard{% endif %}">
 
-    <!-- Header -->
-    <header class="app-header">
-        <a href="{{ url_for('dashboard') }}" class="brand brand-link"
-           aria-label="OptiChain dashboard">
-            <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
-     alt="OptiChain"
-     class="brand-logo">
-        </a>
+    
+<!-- Header -->
+<header class="app-header">
+    <a href="{{ url_for('public_demo_dashboard') if demo_mode else url_for('dashboard') }}"
+       class="brand brand-link"
+       aria-label="OptiChain dashboard">
+        <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+             alt="OptiChain"
+             class="brand-logo">
+    </a>
 
-        <div class="header-user">
+    <div class="header-user">
+        {% if demo_mode %}
+            <span>Public Demo</span>
+            <a href="{{ url_for('home') }}" class="logout-btn">Login</a>
+        {% else %}
             <span>{{ session['username'] }} ({{ session['role'] }})</span>
             <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
-        </div>
-    </header>
+        {% endif %}
+    </div>
+</header>
+
 
     <!-- Main Layout -->
     <div class="dashboard-layout">
         <aside class="dashboard-sidebar">
-            <nav class="sidebar-nav">
-                <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+            
+<nav class="sidebar-nav">
 
-                <a href="{{ url_for('suppliers') }}" class="sidebar-link">
-                    <i class="bi bi-people-fill"></i>
-                    <span>Supplier Management</span>
-                </a>
+    <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
 
-                <a href="{{ url_for('procurement') }}" class="sidebar-link">
-                    <i class="bi bi-cart-check-fill"></i>
-                    <span>Procurement Management</span>
-                </a>
+    {% if demo_mode %}
 
-                <a href="{{ url_for('inventory') }}" class="sidebar-link">
-                    <i class="bi bi-box-seam-fill"></i>
-                    <span>Inventory Management</span>
-                </a>
+        <a href="{{ url_for('demo_suppliers') }}" class="sidebar-link">
+            <i class="bi bi-people-fill"></i>
+            <span>Supplier Management</span>
+        </a>
 
-                <a href="{{ url_for('shipments') }}" class="sidebar-link">
-                    <i class="bi bi-truck"></i>
-                    <span>Shipment Tracking</span>
-                </a>
-                <a href="{{ url_for('historical_records') }}" class="sidebar-link">
-                  <i class="bi bi-database-fill"></i>
-                    <span>Historical Records</span>
-               </a>
-               {% if session.get('role') == 'Administrator' %}
-    <div class="sidebar-divider"></div>
+        <a href="{{ url_for('demo_procurement') }}" class="sidebar-link">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Procurement Management</span>
+        </a>
 
-    <h6 class="sidebar-heading">ADMINISTRATION</h6>
+        <a href="{{ url_for('demo_inventory') }}" class="sidebar-link">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Inventory Management</span>
+        </a>
 
-    <a href="{{ url_for('user_management') }}" class="sidebar-link">
-        <i class="bi bi-person-gear"></i>
-        <span>User Management</span>
-    </a>
-{% endif %}
+        <a href="{{ url_for('demo_shipments') }}" class="sidebar-link">
+            <i class="bi bi-truck"></i>
+            <span>Shipment Tracking</span>
+        </a>
 
+        <a href="{{ url_for('demo_historical_records') }}" class="sidebar-link">
+            <i class="bi bi-database-fill"></i>
+            <span>Historical Records</span>
+        </a>
 
-                <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
-                  <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
-    <i class="bi bi-robot"></i>
-    <span>AI Delivery Intelligence</span>
-</a>
+    {% else %}
 
-                
-                <a href="{{ url_for('ai_demand_inventory') }}" class="sidebar-link">
-    <i class="bi bi-boxes"></i>
-    <span>AI Demand & Inventory</span>
-</a>
-<a href="{{ url_for('route_optimization') }}"
-   class="sidebar-link">
-    <i class="bi bi-signpost-split"></i>
-    <span>Route Optimization</span>
-</a>
+        <a href="{{ url_for('suppliers') }}" class="sidebar-link">
+            <i class="bi bi-people-fill"></i>
+            <span>Supplier Management</span>
+        </a>
 
-                
-            </nav>
+        <a href="{{ url_for('procurement') }}" class="sidebar-link">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Procurement Management</span>
+        </a>
+
+        <a href="{{ url_for('inventory') }}" class="sidebar-link">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Inventory Management</span>
+        </a>
+
+        <a href="{{ url_for('shipments') }}" class="sidebar-link">
+            <i class="bi bi-truck"></i>
+            <span>Shipment Tracking</span>
+        </a>
+
+        <a href="{{ url_for('historical_records') }}" class="sidebar-link">
+            <i class="bi bi-database-fill"></i>
+            <span>Historical Records</span>
+        </a>
+
+        {% if session.get('role') == 'Administrator' %}
+            <div class="sidebar-divider"></div>
+
+            <h6 class="sidebar-heading">ADMINISTRATION</h6>
+
+            <a href="{{ url_for('user_management') }}" class="sidebar-link">
+                <i class="bi bi-person-gear"></i>
+                <span>User Management</span>
+            </a>
+        {% endif %}
+
+    {% endif %}
+
+    <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+
+    {% if demo_mode %}
+
+        <a href="{{ url_for('demo_ai_delivery_intelligence') }}" class="sidebar-link">
+            <i class="bi bi-robot"></i>
+            <span>AI Delivery Intelligence</span>
+        </a>
+
+        <a href="{{ url_for('demo_ai_demand_inventory') }}" class="sidebar-link">
+            <i class="bi bi-boxes"></i>
+            <span>AI Demand & Inventory</span>
+        </a>
+
+        <a href="{{ url_for('demo_route_optimization') }}" class="sidebar-link">
+            <i class="bi bi-signpost-split"></i>
+            <span>Route Optimization</span>
+        </a>
+
+    {% else %}
+
+        <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
+            <i class="bi bi-robot"></i>
+            <span>AI Delivery Intelligence</span>
+        </a>
+
+        <a href="{{ url_for('ai_demand_inventory') }}" class="sidebar-link">
+            <i class="bi bi-boxes"></i>
+            <span>AI Demand & Inventory</span>
+        </a>
+
+        <a href="{{ url_for('route_optimization') }}" class="sidebar-link">
+            <i class="bi bi-signpost-split"></i>
+            <span>Route Optimization</span>
+        </a>
+
+    {% endif %}
+
+</nav>
+
         </aside>
 
         <!-- Main Content -->
@@ -198,7 +261,7 @@
 
             <h4 class="section-heading mb-3">Supply Chain Overview</h4>
 
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-{{ '4' if demo_mode else '5' }} g-3">
                 <div class="col">
                     <div class="stat-card p-3 h-100">
                         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -243,6 +306,7 @@
                     </div>
                 </div>
 
+               {% if not demo_mode %}
                 <div class="col">
                     <div class="stat-card p-3 h-100">
                         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -253,6 +317,7 @@
                         <small>Predictions made by you</small>
                     </div>
                 </div>
+                {% endif %}
             </div>
 
             <!-- Historical DataCo Summary -->
@@ -380,10 +445,16 @@
             </div>
 
             <!-- Live Supplier Analytics -->
-            <h4 class="section-heading mt-5 mb-3">Live Supplier Analytics</h4>
+            <h4 class="section-heading mt-5 mb-3">
+    {{ 'Sample Operational Analytics' if demo_mode else 'Live Supplier Analytics' }}
+</h4>
 
             <p class="text-muted small mb-3">
-                Based on records in the OptiChain operational database
+                 {% if demo_mode %}
+                          Based on sample operational records provided for this public demonstration.
+                    {% else %}
+                          Based on records in the OptiChain operational database.
+                 {% endif %}
             </p>
 
             <div class="row g-3">
@@ -676,7 +747,7 @@
         });
     </script>
 
-    {% if session.pop('show_welcome', False) %}
+    {% if not demo_mode and session.pop('show_welcome', False) %}
     <div class="modal fade" id="welcomeModal" tabindex="-1"
          aria-labelledby="welcomeModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

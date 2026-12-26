@@ -284,31 +284,34 @@
     </style>
 </head>
 
-<body class="dashboard-page">
-
+<body class="dashboard-page {% if demo_mode|default(false) %}public-demo-dashboard{% endif %}">
     <!-- Header -->
 
     <header class="app-header">
 
-        <a href="{{ url_for('dashboard') }}"
-           class="brand brand-link"
-           aria-label="OptiChain dashboard">
+    <a href="{{ url_for('public_demo_dashboard') if demo_mode|default(false) else url_for('dashboard') }}"
+       class="brand brand-link"
+       aria-label="OptiChain dashboard">
 
-            <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
-                 alt="OptiChain"
-                 class="brand-logo">
+        <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
+             alt="OptiChain"
+             class="brand-logo">
 
-        </a>
+    </a>
 
-        <div class="header-user">
+    <div class="header-user">
+
+        {% if demo_mode|default(false) %}
+            <span>Public Demo</span>
+            <a href="{{ url_for('home') }}" class="logout-btn">Login</a>
+        {% else %}
             <span>{{ session.get('username') }} ({{ session.get('role') }})</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        {% endif %}
 
-            <a href="{{ url_for('logout') }}" class="logout-btn">
-                Logout
-            </a>
-        </div>
+    </div>
 
-    </header>
+</header>
 
     <!-- Dashboard Layout -->
 
@@ -329,7 +332,11 @@
                 </h3>
 
                 <p class="page-subtitle mb-0">
-                    Explore and analyse imported DataCo historical supply chain records.
+                    {% if demo_mode|default(false) %}
+        Explore and analyse historical DataCo supply chain records in the OptiChain public demo.
+    {% else %}
+        Explore and analyse imported DataCo historical supply chain records.
+    {% endif %}
                 </p>
 
             </div>
@@ -385,8 +392,7 @@
                 </h5>
 
                 <form method="GET"
-                      action="{{ url_for('historical_records') }}">
-
+                action="{{ url_for('demo_historical_records') if demo_mode|default(false) else url_for('historical_records') }}">
                     <div class="row g-3 align-items-end">
 
                         <div class="col-lg-4 col-md-6">
@@ -470,7 +476,7 @@
                                 Apply Filters
                             </button>
 
-                            <a href="{{ url_for('historical_records') }}"
+                            <a href="{{ url_for('demo_historical_records') if demo_mode|default(false) else url_for('historical_records') }}"
                                class="btn-reset">
                                 <i class="bi bi-arrow-counterclockwise me-1"></i>
                                 Reset
@@ -483,6 +489,8 @@
                 </form>
 
             </div>
+
+            {% if not demo_mode|default(false) %}
 
             <!-- Bulk Export -->
 
@@ -538,6 +546,7 @@
                 </p>
 
             </div>
+            {% endif %}
 
             <!-- Historical Records Table -->
 
@@ -599,7 +608,7 @@
                                 <td>{{ record.actual_shipping_days }}</td>
 
                                 <td>
-                                    <a href="{{ url_for('view_historical_record', record_id=record.record_id) }}"
+                                    <a href="{{url_for('demo_view_historical_record', record_id=record.record_id) if demo_mode|default(false) else url_for('view_historical_record', record_id=record.record_id)  }}"
                                        class="btn-view">
                                         <i class="bi bi-eye me-1"></i>
                                         View Details
@@ -635,14 +644,14 @@
                         {% if page > 1 %}
                         <li class="page-item">
                             <a class="page-link"
-                               href="{{ url_for('historical_records',
+                               href="{{ url_for('demo_historical_records'if demo_mode|default(false) else 'historical_records',
                                    page=page-1,
-                                   search=search_term,
-                                   shipping_mode=selected_shipping_mode,
-                                   market=selected_market,
-                                   category=selected_category,
-                                   customer_segment=selected_customer_segment,
-                                   order_month=selected_order_month) }}">
+                                   search=search,
+                                   shipping_mode=shipping_mode,
+                                   market=market,
+                                   category=category,
+                                   customer_segment=customer_segment,
+                                   order_month=order_month) }}">
                                 Previous
                             </a>
                         </li>
@@ -651,14 +660,14 @@
                         {% for p in page_numbers %}
                         <li class="page-item {% if p == page %}active{% endif %}">
                             <a class="page-link"
-                               href="{{ url_for('historical_records',
+                               href="{{ url_for('demo_historical_records' if demo_mode|default(false) else 'historical_records',
                                    page=p,
-                                   search=search_term,
-                                   shipping_mode=selected_shipping_mode,
-                                   market=selected_market,
-                                   category=selected_category,
-                                   customer_segment=selected_customer_segment,
-                                   order_month=selected_order_month) }}">
+                                   search=search,
+                                   shipping_mode=shipping_mode,
+                                   market=market,
+                                   category=category,
+                                   customer_segment=customer_segment,
+                                   order_month=order_month) }}">
                                 {{ p }}
                             </a>
                         </li>
@@ -667,14 +676,14 @@
                         {% if page < total_pages %}
                         <li class="page-item">
                             <a class="page-link"
-                               href="{{ url_for('historical_records',
+                               href="{{ url_for('historical_records'if demo_mode|default(false) else 'historical_records',
                                    page=page+1,
-                                   search=search_term,
-                                   shipping_mode=selected_shipping_mode,
-                                   market=selected_market,
-                                   category=selected_category,
-                                   customer_segment=selected_customer_segment,
-                                   order_month=selected_order_month) }}">
+                                   search=search,
+                                   shipping_mode=shipping_mode,
+                                   market=market,
+                                   category=category,
+                                   customer_segment=customer_segment,
+                                   order_month=order_month) }}">
                                 Next
                             </a>
                         </li>

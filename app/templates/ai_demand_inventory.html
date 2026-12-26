@@ -262,21 +262,27 @@
     </style>
 </head>
 
-<body class="dashboard-page ai-demand-page">
-
-
+<body class="dashboard-page ai-demand-page {% if demo_mode|default(false) %}public-demo-dashboard{% endif %}">
+<!-- Header -->
 <!-- Header -->
 <header class="app-header">
-    <a href="{{ url_for('dashboard') }}" class="brand brand-link"
+    <a href="{{ url_for('public_demo_dashboard') if demo_mode|default(false) else url_for('dashboard') }}"
+       class="brand brand-link"
        aria-label="OptiChain dashboard">
+
         <img src="{{ url_for('serve_project_image', filename='optichain_logo_emerald_gold.png') }}"
              alt="OptiChain"
              class="brand-logo">
     </a>
 
     <div class="header-user">
-        <span>{{ session['username'] }} ({{ session['role'] }})</span>
-        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        {% if demo_mode|default(false) %}
+            <span>Public Demo</span>
+            <a href="{{ url_for('home') }}" class="logout-btn">Login</a>
+        {% else %}
+            <span>{{ session['username'] }} ({{ session['role'] }})</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        {% endif %}
     </div>
 </header>
 
@@ -284,55 +290,62 @@
 
     <!-- Sidebar -->
     <aside class="dashboard-sidebar">
-        <nav class="sidebar-nav">
+    <nav class="sidebar-nav">
 
-            <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
+        <h6 class="sidebar-heading">SUPPLY CHAIN OPERATIONS</h6>
 
-            <a href="{{ url_for('suppliers') }}" class="sidebar-link">
-                <i class="bi bi-people-fill"></i>
-                <span>Supplier Management</span>
-            </a>
+        <a href="{{ url_for('demo_suppliers') if demo_mode|default(false) else url_for('suppliers') }}"
+           class="sidebar-link">
+            <i class="bi bi-people-fill"></i>
+            <span>Supplier Management</span>
+        </a>
 
-            <a href="{{ url_for('procurement') }}" class="sidebar-link">
-                <i class="bi bi-cart-check-fill"></i>
-                <span>Procurement Management</span>
-            </a>
+        <a href="{{ url_for('demo_procurement') if demo_mode|default(false) else url_for('procurement') }}"
+           class="sidebar-link">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Procurement Management</span>
+        </a>
 
-            <a href="{{ url_for('inventory') }}" class="sidebar-link">
-                <i class="bi bi-box-seam-fill"></i>
-                <span>Inventory Management</span>
-            </a>
+        <a href="{{ url_for('demo_inventory') if demo_mode|default(false) else url_for('inventory') }}"
+           class="sidebar-link">
+            <i class="bi bi-box-seam-fill"></i>
+            <span>Inventory Management</span>
+        </a>
 
-            <a href="{{ url_for('shipments') }}" class="sidebar-link">
-                <i class="bi bi-truck"></i>
-                <span>Shipment Tracking</span>
-            </a>
+        <a href="{{ url_for('demo_shipments') if demo_mode|default(false) else url_for('shipments') }}"
+           class="sidebar-link">
+            <i class="bi bi-truck"></i>
+            <span>Shipment Tracking</span>
+        </a>
 
-            <a href="{{ url_for('historical_records') }}" class="sidebar-link">
-                <i class="bi bi-database-fill"></i>
-                <span>Historical Records</span>
-            </a>
+        <a href="{{ url_for('demo_historical_records') if demo_mode|default(false) else url_for('historical_records') }}"
+           class="sidebar-link">
+            <i class="bi bi-database-fill"></i>
+            <span>Historical Records</span>
+        </a>
 
-            <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
+        <h6 class="sidebar-heading">AI &amp; ANALYTICS</h6>
 
-            <a href="{{ url_for('ai_delivery_intelligence') }}" class="sidebar-link">
-                <i class="bi bi-robot"></i>
-                <span>AI Delivery Intelligence</span>
-            </a>
+        <a href="{{ url_for('demo_ai_delivery_intelligence') if demo_mode|default(false) else url_for('ai_delivery_intelligence') }}"
+           class="sidebar-link">
+            <i class="bi bi-robot"></i>
+            <span>AI Delivery Intelligence</span>
+        </a>
 
-            <a href="{{ url_for('ai_demand_inventory') }}"
-               class="sidebar-link active">
-                <i class="bi bi-boxes"></i>
-                <span>AI Demand &amp; Inventory</span>
-            </a>
-            <a href="{{ url_for('route_optimization') }}"
-   class="sidebar-link">
-    <i class="bi bi-signpost-split"></i>
-    <span>Route Optimization</span>
-</a>
+        <a href="{{ url_for('demo_ai_demand_inventory') if demo_mode|default(false) else url_for('ai_demand_inventory') }}"
+           class="sidebar-link active">
+            <i class="bi bi-boxes"></i>
+            <span>AI Demand &amp; Inventory</span>
+        </a>
 
-        </nav>
-    </aside>
+        <a href="{{ url_for('demo_route_optimization') if demo_mode|default(false) else url_for('route_optimization') }}"
+           class="sidebar-link">
+            <i class="bi bi-signpost-split"></i>
+            <span>Route Optimization</span>
+        </a>
+
+    </nav>
+</aside>
 
     <!-- Main Content -->
     <main class="dashboard-content">
@@ -345,7 +358,11 @@
             </h3>
 
             <p class="page-subtitle mb-0">
-                Analyse historical product demand and monitor current inventory levels.
+                {% if demo_mode|default(false) %}
+        Explore historical product demand and sample inventory records in the OptiChain public demo.
+    {% else %}
+        Analyse historical product demand and monitor current inventory levels.
+    {% endif %}
             </p>
         </div>
 
@@ -1025,7 +1042,7 @@
             {{ categories|length }} categories
         </small>
 
-        <a href="{{ url_for('all_category_demand') }}"
+        <a href="{{ url_for('demo_all_category_demand') if demo_mode|default(false) else url_for('all_category_demand') }}"
            class="btn btn-sm"
            style="background:#064E3B; color:white; border-radius:7px; padding:9px 16px;">
 

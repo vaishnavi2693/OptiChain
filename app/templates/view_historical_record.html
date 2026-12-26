@@ -62,21 +62,34 @@
     </style>
 </head>
 
-<body>
+<body class="{% if demo_mode|default(false) %}public-demo-dashboard{% endif %}">
 
     <header class="details-header">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div>
-                <h4 class="mb-0">OptiChain</h4>
-                <small>Smart Supply Chain Management</small>
-            </div>
-
-            <a href="{{ url_for('logout') }}"
-               class="btn btn-outline-light btn-sm">
-                Logout
-            </a>
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="mb-0">OptiChain</h4>
+            <small>Smart Supply Chain Management</small>
         </div>
-    </header>
+
+        {% if demo_mode|default(false) %}
+            <div class="d-flex align-items-center gap-3">
+                <span>Public Demo</span>
+                <a href="{{ url_for('home') }}"
+                   class="btn btn-outline-light btn-sm">
+                    Login
+                </a>
+            </div>
+        {% else %}
+            <div class="d-flex align-items-center gap-3">
+                <span>{{ session.get('username') }} ({{ session.get('role') }})</span>
+                <a href="{{ url_for('logout') }}"
+                   class="btn btn-outline-light btn-sm">
+                    Logout
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</header>
 
     <main class="container py-5">
 
@@ -88,8 +101,8 @@
                 </p>
             </div>
 
-            <a href="{{ url_for('historical_records') }}"
-               class="btn btn-outline-success">
+            <a href="{{ url_for('demo_historical_records') if demo_mode|default(false) else url_for('historical_records') }}"
+   class="btn btn-outline-success">
                 Back to Historical Records
             </a>
         </div>
