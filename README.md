@@ -3,6 +3,14 @@
 
 OptiChain is a web-based supply chain management application developed as part of an MBA in Artificial Intelligence and Machine Learning project. It brings key supply chain activities into one platform and provides data-based support for delivery estimation, demand analysis and route mapping.
 
+## Live Demo
+
+Explore the deployed OptiChain application:
+
+**[Open OptiChain Public Demo](https://fog-chilly-cat.abasthan.app)**
+
+The public demo provides read-only access to the supply chain modules and allows visitors to explore the AI-powered features.
+
 ### Features
 
 - **Dashboard:** Overview of supply chain activities and records.
